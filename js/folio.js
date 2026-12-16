@@ -155,8 +155,16 @@ export class Folio {
       case 'children':
         return this.children(loc, cat);
       case 'sections':
-        return (loc.sections || []).map((s) =>
-          block(s.title || '', prose(s.text || '', this.store), 'custom')).join('');
+        return (loc.sections || []).map((s) => {
+          const basis = BASIS[s.basis];
+          const note = basis ? `<p class="folio__basis folio__basis--${s.basis}" title="${escapeHTML(basis.hint)}">${escapeHTML(basis.label)}</p>` : '';
+          return block(s.title || '', note + prose(s.text || '', this.store), basis ? `custom folio__sec--${s.basis}` : 'custom');
+        }).join('');
+      case 'unknown': {
+        const list = [].concat(loc.unknown || []).filter(Boolean);
+        if (!list.length) return '';
+        return block('Still unknown', `<ul class="folio__unknown">${list.map((q) => `<li>${inline(q, this.store)}</li>`).join('')}</ul>`, 'unknown');
+      }
       default:
         return '';
     }
@@ -257,6 +265,12 @@ export class Folio {
       Unfold the map of ${escapeHTML(loc.name || loc.id)}</button>`;
   }
 }
+
+/** How sure a passage is. Unmarked text is what play has established. */
+const BASIS = {
+  reading: { label: "Cartographer's reading", hint: 'Inferred from the map and the lore, not stated in play.' },
+  rumour: { label: 'Unconfirmed', hint: 'Hearsay, or what players have claimed. Not established.' },
+};
 
 /* ---------- text helpers ---------- */
 

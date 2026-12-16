@@ -21,59 +21,59 @@ export const CATEGORIES = {
     label: 'Realm',
     factionLabel: 'Sovereignty',
     childrenLabel: 'Lands & holdings',
-    order: ['current', 'description', 'children', 'npcs', 'hooks', 'establishments', 'history', 'sections', 'notes'],
+    order: ['current', 'description', 'sections', 'children', 'history', 'npcs', 'hooks', 'establishments', 'unknown', 'notes'],
   },
   settlement: {
     label: 'Settlement',
     factionLabel: 'Allegiance',
     childrenLabel: 'Within the walls',
-    order: ['current', 'description', 'npcs', 'establishments', 'children', 'hooks', 'history', 'sections', 'notes'],
+    order: ['description', 'current', 'sections', 'npcs', 'establishments', 'children', 'hooks', 'history', 'unknown', 'notes'],
   },
   site: {
     label: 'Site',
     factionLabel: 'Held by',
     childrenLabel: 'Chambers & depths',
-    order: ['current', 'hooks', 'description', 'npcs', 'children', 'establishments', 'history', 'sections', 'notes'],
+    order: ['description', 'sections', 'current', 'hooks', 'npcs', 'children', 'establishments', 'history', 'unknown', 'notes'],
   },
   wild: {
     label: 'Wilds',
     factionLabel: 'Claimed by',
     childrenLabel: 'Places within',
-    order: ['description', 'current', 'hooks', 'npcs', 'children', 'establishments', 'history', 'sections', 'notes'],
+    order: ['description', 'sections', 'current', 'hooks', 'npcs', 'children', 'establishments', 'history', 'unknown', 'notes'],
   },
   establishment: {
     label: 'Establishment',
     factionLabel: 'Owned by',
     childrenLabel: 'Rooms & quarters',
-    order: ['description', 'npcs', 'current', 'hooks', 'children', 'establishments', 'history', 'sections', 'notes'],
+    order: ['description', 'sections', 'npcs', 'current', 'hooks', 'children', 'establishments', 'history', 'unknown', 'notes'],
   },
 };
 
 export const TYPES = {
   // Realms – lettered across the land rather than pinned
-  kingdom:  { label: 'Kingdom',  category: 'realm',      marker: 'label', zoom: [0, 2.4],  rank: 9, labelSize: 1.6 },
-  empire:   { label: 'Empire',   category: 'realm',      marker: 'label', zoom: [0, 2.2],  rank: 10, labelSize: 1.8 },
-  republic: { label: 'Republic', category: 'realm',      marker: 'label', zoom: [0, 2.4],  rank: 9, labelSize: 1.5 },
-  region:   { label: 'Region',   category: 'realm',      marker: 'label', zoom: [0, 6],    rank: 8, labelSize: 1.1 },
-  province: { label: 'Province', category: 'realm',      marker: 'label', zoom: [0.8, 6],  rank: 8, labelSize: 1 },
-  territory:{ label: 'Territory', category: 'realm',     marker: 'label', zoom: [0, 6],    rank: 8, labelSize: 1 },
+  kingdom:  { label: 'Kingdom',  category: 'realm',      marker: 'label', zoom: [0, 2.6],  rank: 9, labelSize: 1.6 },
+  empire:   { label: 'Empire',   category: 'realm',      marker: 'label', zoom: [0, 2.4],  rank: 10, labelSize: 1.8 },
+  republic: { label: 'Republic', category: 'realm',      marker: 'label', zoom: [0, 2.6],  rank: 9, labelSize: 1.5 },
+  region:   { label: 'Region',   category: 'realm',      marker: 'label', zoom: [1.35, 4.8], rank: 8, labelSize: 1.1 },
+  province: { label: 'Province', category: 'realm',      marker: 'label', zoom: [1.4, 4.8], rank: 8, labelSize: 1 },
+  territory:{ label: 'Territory', category: 'realm',     marker: 'label', zoom: [1.35, 4.8], rank: 8, labelSize: 1 },
 
   // Settlements
-  city:     { label: 'City',     category: 'settlement', glyph: 'city',     zoom: [0, Infinity],   rank: 7 },
-  town:     { label: 'Town',     category: 'settlement', glyph: 'town',     zoom: [1.3, Infinity], rank: 6 },
-  village:  { label: 'Village',  category: 'settlement', glyph: 'village',  zoom: [1.9, Infinity], rank: 5 },
-  district: { label: 'District', category: 'settlement', glyph: 'district', zoom: [3, Infinity],   rank: 4 },
+  city:     { label: 'City',     category: 'settlement', glyph: 'city',     zoom: [1.25, Infinity],   rank: 7 },
+  town:     { label: 'Town',     category: 'settlement', glyph: 'town',     zoom: [1.8, Infinity], rank: 6 },
+  village:  { label: 'Village',  category: 'settlement', glyph: 'village',  zoom: [2.5, Infinity], rank: 5 },
+  district: { label: 'District', category: 'settlement', glyph: 'district', zoom: [3.2, Infinity],   rank: 4 },
 
   // Sites of interest
-  castle:   { label: 'Castle',   category: 'site', glyph: 'castle',  zoom: [1.1, Infinity], rank: 6 },
-  dungeon:  { label: 'Dungeon',  category: 'site', glyph: 'dungeon', zoom: [1.5, Infinity], rank: 5 },
-  ruins:    { label: 'Ruins',    category: 'site', glyph: 'ruins',   zoom: [1.5, Infinity], rank: 5 },
+  castle:   { label: 'Castle',   category: 'site', glyph: 'castle',  zoom: [1.9, Infinity], rank: 6 },
+  dungeon:  { label: 'Dungeon',  category: 'site', glyph: 'dungeon', zoom: [1.8, Infinity], rank: 5 },
+  ruins:    { label: 'Ruins',    category: 'site', glyph: 'ruins',   zoom: [1.8, Infinity], rank: 5 },
 
   // The wild places
-  forest:   { label: 'Forest',   category: 'wild', glyph: 'forest',   zoom: [1, Infinity],   rank: 4 },
-  mountain: { label: 'Mountain', category: 'wild', glyph: 'mountain', zoom: [1, Infinity],   rank: 4 },
-  landmark: { label: 'Landmark', category: 'wild', glyph: 'landmark', zoom: [1.3, Infinity], rank: 4 },
-  poi:      { label: 'Point of interest', category: 'wild', glyph: 'poi', zoom: [1.8, Infinity], rank: 3 },
+  forest:   { label: 'Forest',   category: 'wild', glyph: 'forest',   zoom: [1.3, Infinity],   rank: 4 },
+  mountain: { label: 'Mountain', category: 'wild', glyph: 'mountain', zoom: [1.3, Infinity],   rank: 4 },
+  landmark: { label: 'Landmark', category: 'wild', glyph: 'landmark', zoom: [1.5, Infinity], rank: 4 },
+  poi:      { label: 'Point of interest', category: 'wild', glyph: 'poi', zoom: [2.2, Infinity], rank: 3 },
 
   // Buildings and businesses
   building: { label: 'Building', category: 'establishment', glyph: 'building', zoom: [3.5, Infinity], rank: 2 },

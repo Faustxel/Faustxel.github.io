@@ -161,9 +161,83 @@ kbd {
   -webkit-tap-highlight-color: transparent;
 }
 .mk:focus { outline: none; }
+.mk { opacity: var(--vis, 1); }
 .mk.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.mk.is-dim { opacity: .62; }
-.mk.is-dim:hover { opacity: 1; }
+.mk.is-dim { opacity: calc(var(--vis, 1) * .62); }
+.mk.is-dim:hover, .mk:hover { opacity: max(var(--vis, 1), .85); }
+/* Barely there while fading: not worth catching the pointer */
+.mk.is-faded { pointer-events: none; }
+/* Realm lettering steps back where it crosses a place's name */
+.mk--label.is-receded { opacity: calc(var(--vis, 1) * .38); }
+.mk--label.is-receded:hover { opacity: var(--vis, 1); }
+
+/* "+n": places close by that gave way to this one */
+.mk__more {
+  position: absolute;
+  left: 0;
+  top: -15px;
+  transform: translate(-50%, -100%);
+  min-width: 17px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(244, 233, 207, .94);
+  border: 1px solid rgba(110, 80, 40, .55);
+  color: var(--ink);
+  font: 600 10px/13px var(--f-body, serif);
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(40, 25, 10, .25);
+  cursor: pointer;
+  transition: transform .2s var(--ease), background .2s;
+}
+.mk__more[hidden] { display: none; }
+.mk__more:hover { transform: translate(-50%, -100%) scale(1.12); background: #fff8e4; }
+
+/* The little list of places that share a spot */
+.mk-pick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  min-width: 190px;
+  max-width: 260px;
+  padding: 8px 6px 6px;
+  background: rgba(246, 237, 214, .97);
+  border: 1px solid rgba(110, 80, 40, .45);
+  border-radius: 6px;
+  box-shadow: 0 6px 22px rgba(40, 25, 10, .28);
+  pointer-events: auto;
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity .18s ease, translate .18s var(--ease);
+}
+.mk-pick.is-open { opacity: 1; translate: 0 0; }
+.mk-pick__title {
+  margin: 0 8px 4px;
+  font: 600 10px/1.4 var(--f-body, serif);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(60, 40, 20, .6);
+}
+.mk-pick ul { list-style: none; margin: 0; padding: 0; }
+.mk-pick button {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: 14px/1.2 var(--f-body, serif);
+  text-align: left;
+  cursor: pointer;
+}
+.mk-pick button:hover, .mk-pick button:focus-visible { background: rgba(140, 51, 36, .1); outline: none; }
+.mk-pick__glyph svg { width: 16px; height: 16px; display: block; }
+.mk-pick__type { font-size: 11px; font-style: italic; color: rgba(60, 40, 20, .6); }
 
 /* The ink seal: glyph inside a soft parchment halo */
 .mk__seal {
@@ -262,7 +336,22 @@ kbd {
   text-indent: .5em;
   color: rgba(60, 30, 20, .8);
 }
+/* Regions and provinces: lighter italic lettering, so a kingdom reads first */
+.mk--t-region .mk__label,
+.mk--t-province .mk__label,
+.mk--t-territory .mk__label {
+  font-family: var(--f-letter);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: .18em;
+  text-indent: .18em;
+  font-size: calc(19px * var(--label-size, 1) * var(--zf));
+  color: rgba(70, 50, 30, .72);
+}
 .mk--label:hover .mk__label { color: var(--ink); letter-spacing: .36em; }
+.mk--t-region:hover .mk__label,
+.mk--t-province:hover .mk__label,
+.mk--t-territory:hover .mk__label { letter-spacing: .22em; }
 .mk--label.is-selected .mk__label { color: var(--rubric); }
 .mk--label.is-selected .mk__label::after {
   content: '';
@@ -605,6 +694,38 @@ kbd {
 }
 .folio__sec--now .folio__heading { color: var(--rubric); }
 .folio__sec--now .folio__heading::before { display: none; }
+
+/* How sure a passage is: a small note in the margin above it. */
+.folio__basis {
+  margin: -4px 0 8px;
+  font-family: var(--f-display);
+  font-size: 11px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gilt);
+  cursor: help;
+}
+.folio__basis::before { content: '✒ '; letter-spacing: 0; }
+.folio__basis--rumour { color: var(--ink-faint); }
+.folio__basis--rumour::before { content: '❝ '; }
+.folio__sec--reading p, .folio__sec--rumour p { font-style: italic; color: var(--ink-soft); }
+
+/* What the world has not yet revealed: left as blanks on the page. */
+.folio__unknown { margin: 0; padding: 0; list-style: none; }
+.folio__unknown li {
+  position: relative;
+  padding: 2px 0 6px 22px;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+.folio__unknown li::before {
+  content: '?';
+  position: absolute;
+  left: 4px;
+  font-family: var(--f-display);
+  font-style: normal;
+  color: var(--gilt);
+}
 
 .folio__list, .folio__people, .folio__hooks, .folio__kids {
   margin: 0;
@@ -1000,6 +1121,7 @@ kbd {
 /* Places hidden behind a ridge */
 .mk.is-occluded { opacity: 0 !important; pointer-events: none; }
 .is-3d .mk { transition: opacity .35s ease, visibility .35s; }
+.mk-pick { transition: opacity .18s ease, translate .18s var(--ease); }
 
 /* Helm: the mode switch and the orbit controls */
 .helm { align-items: flex-end; }
