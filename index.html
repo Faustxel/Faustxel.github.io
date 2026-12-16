@@ -44,6 +44,13 @@
       <div class="folio__scroll" id="folio-body"></div>
     </aside>
 
+    <!-- The lore archive: every place in one book, with a way to each -->
+    <button class="archive-btn" id="archive-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="archive" title="Lore archive (L)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg>
+      <span>Archive</span>
+    </button>
+    <section class="archive" id="archive" hidden></section>
+
     <!-- Zoom controls -->
     <div class="helm" id="helm">
       <button type="button" class="helm__mode" data-action="mode" aria-pressed="false" title="Turn the map into a sculpted model of the world">

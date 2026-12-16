@@ -23,6 +23,7 @@ js/main.js            wiring: selection, trail, search, keyboard, deep links
 js/viewport.js        pan / zoom engine (drag, inertia, wheel, pinch, bounds, fly-to)
 js/markers.js         map markers, lettering and area outlines
 js/folio.js           the information panel
+js/archive.js         the lore archive: index of every place, full entries, go-there buttons
 js/types.js           location types: glyphs, zoom ranges, panel layout per category
 js/store.js           loads the data and answers hierarchy questions
 js/editor.js          placement tools (only loaded with ?edit)
@@ -201,6 +202,12 @@ The model follows the place's `type`; set `model` to choose another:
 
 The 3D view needs WebGL 2. Where it is missing the button doesn't appear and the 2D atlas works as before. The view lowers its own resolution on slow devices. Sub-maps (a city's own map, say) are 2D only: opening one lays the world flat first.
 
+## The lore archive
+
+The **Archive** button at the top right (or `L`) opens every recorded place in one book. On the left is an index of all places, nested as they are on the map and filterable by name, alias, type or summary. On the right is the full entry for the chosen place, written by the same renderer as the side panel. Links inside an entry open that entry in the archive.
+
+Every place that stands on a map has a target button, in the index and as **Go there** above its entry. It closes the archive, selects the place and flies the camera to it, in the 2D map or the 3D view, whichever is showing. Places with no `at` are marked *unmapped*. The archive opens at the selected place, if there is one; `Esc` closes it.
+
 ## Maps within maps
 
 To give a city (or dungeon, or kingdom) its own detailed map:
@@ -239,6 +246,7 @@ Nothing is saved anywhere until you download. The page warns you if you try to l
 | `+` `−` `0` | Zoom in / zoom out / whole map |
 | Arrow keys | Pan |
 | `/` | Search |
+| `L` or **Archive** (top right) | Open the lore archive |
 | `Esc` | Close the panel (or the **+n** list) |
 | **+n** on a marker | List the places close by whose names gave way, and pick one |
 | Atlas title | Back to the whole world map |

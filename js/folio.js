@@ -71,14 +71,15 @@ export class Folio {
 
   /* ---------- rendering ---------- */
 
-  render(loc) {
+  /** The leaf for a place. The lore archive asks for it without map controls or editor tools. */
+  render(loc, { archive = false } = {}) {
     const cat = categoryOf(loc);
     const parts = [this.header(loc), this.figure(loc), this.facts(loc, cat)];
     for (const key of cat.order) parts.push(this.section(key, loc, cat));
-    parts.push(this.mapLink(loc));
+    if (!archive) parts.push(this.mapLink(loc));
     const filled = parts.slice(3).some(Boolean) || this.hasFacts(loc);
     if (!filled) parts.push('<p class="folio__empty">No entries have yet been written for this place.</p>');
-    parts.push(this.extras(loc));
+    if (!archive) parts.push(this.extras(loc));
     return parts.filter(Boolean).join('');
   }
 

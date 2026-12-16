@@ -8,6 +8,7 @@ import { AtlasStore } from './store.js';
 import { Viewport } from './viewport.js';
 import { MarkerLayer, escapeHTML } from './markers.js';
 import { Folio } from './folio.js';
+import { Archive } from './archive.js';
 import { typeOf, glyphSVG } from './types.js';
 import { pickTerritory, territoryInfo, isTerritory } from './territories.js';
 
@@ -31,6 +32,8 @@ const els = {
   toast: $('toast'),
   tip: $('territory-tip'),
   modeBtn: document.querySelector('[data-action="mode"]'),
+  archive: $('archive'),
+  archiveBtn: $('archive-btn'),
   compass: document.querySelector('[data-action="north"] svg'),
 };
 
@@ -38,6 +41,7 @@ const store = new AtlasStore();
 const state = { mapId: null, selected: null };
 let markers;
 let folio;
+let archive;
 let editor = null;
 let world3d = null;      // the 3D atlas, loaded on first use
 let worldLoading = null;
@@ -277,9 +281,12 @@ const nav = {
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest('input, textarea, select, [contenteditable]');
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  // While the archive is open the map stays put; only L closes the book.
+  if (archive?.isOpen && e.key !== 'l' && e.key !== 'L') return;
   const step = 120;
   switch (e.key) {
     case '/': e.preventDefault(); els.seekInput.focus(); break;
+    case 'l': case 'L': archive.isOpen ? archive.close() : archive.open(state.selected); break;
     case 'Escape': if (folio.isOpen) deselect(); break;
     case '+': case '=': nav.zoomBy(1.6); break;
     case '-': case '_': nav.zoomBy(1 / 1.6); break;
@@ -563,6 +570,18 @@ async function boot() {
     onCloseMap: (id) => closeSubmap(id),
     getMapId: () => state.mapId,
     extras: (loc) => (editor ? editor.folioTools(loc) : ''),
+  });
+
+  archive = new Archive({
+    root: els.archive,
+    button: els.archiveBtn,
+    store,
+    folio,
+    // "Go there": select the place and fly to it, in whichever view is up.
+    onGo: (id) => select(id),
+    getSelected: () => state.selected,
+    onOpen: () => { els.archiveBtn.classList.add('is-on'); dismissHint(); },
+    onClose: () => { els.archiveBtn.classList.remove('is-on'); els.stage.focus({ preventScroll: true }); },
   });
 
   window.addEventListener('resize', () => updateInsets());
