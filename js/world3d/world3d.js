@@ -15,6 +15,7 @@ import * as THREE from '../vendor/three.js';
 import { buildTerrainData } from './terrain-data.js';
 import { Relief } from './relief.js';
 import { Forest } from './forest.js';
+import { Landmarks } from './landmarks.js';
 import { TerritoryOverlay } from './territory-overlay.js';
 import { CameraRig, FOV, PITCH_MIN } from './camera-rig.js';
 import { territoriesOn } from '../territories.js';
@@ -99,7 +100,8 @@ export class World3D {
     this.relief = new Relief({ data, paintImage: this.image, borders: this.overlay.borders, highlight: this.overlay.highlight });
     this.overlay.bind(this.relief.uniforms);
     this.forest = new Forest(data);
-    this.scene.add(this.relief.group, this.forest.group);
+    this.landmarks = new Landmarks({ store: this.store, mapId: this.mapId, data, forest: this.forest });
+    this.scene.add(this.relief.group, this.forest.group, this.landmarks.group);
 
     const sun = this.relief.sun;
     const light = new THREE.DirectionalLight(0xfff0dc, 2.4);
@@ -133,7 +135,11 @@ export class World3D {
       this.queuedZoom = { f: clamp(q.f * f, 0.4, 2.5), x: e.clientX, y: e.clientY };
     }, { passive: false, capture: true });
 
-    this.store.on(() => this.overlay.setTerritories(territoriesOn(this.store, this.mapId)));
+    this.store.on(() => {
+      this.overlay.setTerritories(territoriesOn(this.store, this.mapId));
+      this.landmarks.sync();
+      if (this.active) this.kick();
+    });
     // Resizing clears the canvas, so it waits for the start of the next frame,
     // which redraws it at once – no blank frame in between.
     window.addEventListener('resize', () => { this.needsResize = true; this.kick(); });
@@ -166,7 +172,7 @@ export class World3D {
       get zoom() { return self.rig.scaleForDist(self.rig.cur.dist) / self.viewport2d.fitScale; },
       worldToScreen(wx, wy) {
         const rise = self.relief.uniforms.uRise.value;
-        const y = (Math.max(0, self.data.heightAt(wx, wy)) + 0.6) * rise;
+        const y = (Math.max(0, self.data.heightAt(wx, wy)) + 0.6) * rise + self.landmarks.liftAt(wx, wy);
         v.set(wx, y, wy).project(self.camera);
         if (v.z > 1 || v.z < -1) return [-1e5, -1e5];
         return [(v.x + 1) / 2 * self.vw, (1 - v.y) / 2 * self.vh];
@@ -185,7 +191,7 @@ export class World3D {
     for (const loc of this.store.onMap(this.mapId)) {
       if (!Array.isArray(loc.at)) continue;
       const [x, z] = loc.at;
-      const y = Math.max(0, this.data.heightAt(x, z)) * rise + 1.5;
+      const y = Math.max(0, this.data.heightAt(x, z)) * rise + 1.5 + this.landmarks.liftAt(x, z);
       let hidden = false;
       for (let i = 1; i < 28; i++) {
         const t = i / 28;
@@ -232,6 +238,7 @@ export class World3D {
 
     this.relief.updateLOD(this.camera, this.quality);
     this.forest.update(this.camera, this.quality);
+    this.landmarks.update(u.uRise.value, this.forest.grow.value);
     this.renderer.render(this.scene, this.camera);
 
     if (this.frame++ % 6 === 0) this.refreshOcclusion();

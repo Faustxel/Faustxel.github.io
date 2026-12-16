@@ -3,29 +3,284 @@
     {
       "id": "morpethus",
       "name": "Morpethus",
+      "type": "kingdom",
+      "at": [
+        865,
+        1225
+      ],
+      "aliases": [
+        "Morpethos",
+        "Morphethos"
+      ],
+      "faction": "House Aldren",
+      "summary": "A dry, medieval-looking kingdom of desert heat, ruled by House Aldren from its royal capital.",
+      "description": "Next to Herakos it is cluttered and dry, and next to Herakos' machines its look is medieval. Its people know the unbearable heat of the raw desert. The nation follows the religion of the one true god.\n\nIts youth are trained at the Morpethos Central Academy. Dravara, its smallest region, carries all of its trade with the western nations.",
+      "history": "Morpethus was one of the lands of Rujiper, the country that formed when Alexandria fell. In the time the Library of Alexandria shows, King August Aldren lost the Dravara and Cavora regions to a rebellion.\n\nIn living memory Herakos has raided its villages disguised as Aldren forces to turn them against the crown. It sent students into Herakos as spies, then recalled itself from that war.",
+      "current": "The capital lies broken after the attack of the skull and the earthquake that followed, and snow has fallen over the ruins. Isolde leads a revolution against the crown.",
+      "tags": [
+        "Starting point"
+      ]
+    },
+    {
+      "id": "morpethos-capital",
+      "name": "The Royal Capital",
+      "type": "city",
+      "parent": "morpethus",
+      "model": "capital",
+      "ruined": true,
+      "typeLabel": "Capital",
+      "summary": "Seat of House Aldren, its castle overlooking the city. Now largely in ruins.",
+      "description": "The castle's council room, beside the throne room, looks down on the city through a great window. Its training grounds open onto dark corridors. Stained glass casts crimson light across the throne room.",
+      "current": "A massive skull with a cross driven through it, hanging on a chain, brought an earthquake and fire down on the city. Buildings collapsed and burned, and the castle's outer guard walls crumbled. Snow has since fallen over the ruins, while tenants, servants and survivors come out of hiding.",
+      "tags": [
+        "Ruined"
+      ],
+      "at": [
+        958,
+        1358
+      ]
+    },
+    {
+      "id": "royal-castle",
+      "name": "Castle of the Aldrens",
+      "type": "castle",
+      "parent": "morpethos-capital",
+      "summary": "The royal castle: throne room, council room and training grounds.",
+      "description": "Crimson light from stained glass falls across a red carpet up to the throne. One wall of the throne room was shattered in the fight between the Watcher and the King. A spear of pure fire is embedded in the walls of the training grounds.",
+      "tags": [
+        "Damaged"
+      ]
+    },
+    {
+      "id": "morpethos-central-academy",
+      "name": "Morpethos Central Academy",
+      "type": "landmark",
+      "parent": "morpethus",
+      "model": "academy",
+      "typeLabel": "Academy",
+      "aliases": [
+        "MCA"
+      ],
+      "summary": "Five-year academy for everything that involves the fires of this world: soldiers, engineers, doctors.",
+      "description": "Students choose the Scholar side or the Battle side of the main building, and may switch any number of times in their five years. Six departments ring a central auditorium the size of a football field or two. Clockwise they are History/Religion, Restorative Arts, Runes/Engineering, Battle, Literature and Sciences. The dorms stand behind the main building.\n\nAfter a culling selection, students form groups of four to eight and take monthly missions as a professional militia. These run from carrying supplies to a village to going out into war zones.",
+      "facts": {
+        "Years": "5",
+        "Students after the first selection": "about 6,000"
+      },
+      "at": [
+        926,
+        1263
+      ]
+    },
+    {
+      "id": "dravara",
+      "name": "Dravara",
       "type": "region",
-      "at": [865, 1225],
-      "tags": ["Starting point"]
+      "parent": "morpethus",
+      "summary": "Morpethus' smallest and most important region, its gate to the western nations.",
+      "description": "It holds a single big city that handles all of the nation's trading, communication and alliances with the western nations. Beyond that there are only a few minor villages, because 'cursed' forests cover much of the region's greenery. Deep in those forests there is a stretch of about a mile where no fire burns.",
+      "history": "In the past the Library shows, rebels took Dravara from the knights of Morpethos."
+    },
+    {
+      "id": "dravara-hope",
+      "name": "Dravara Hope",
+      "type": "city",
+      "parent": "dravara",
+      "at": [
+        690,
+        969
+      ],
+      "model": "port",
+      "typeLabel": "Trade city",
+      "summary": "Dravara's one big city: Morpethus' trading, communication and alliance hub with the western nations.",
+      "description": "Standing where the inland waters open west towards the sea, it handles the nation's dealings with the western nations. Beyond it Dravara has only a few minor villages among its 'cursed' forests."
+    },
+    {
+      "id": "cavora",
+      "name": "Cavora",
+      "type": "region",
+      "parent": "morpethus",
+      "summary": "A region of Morpethus.",
+      "history": "\"Rebellion seizes Cavora!\" In the time the Library shows, the knights of Morpethos lost Cavora and Dravara to a rebellion, and King August sent his full forces out of the capital."
+    },
+    {
+      "id": "kresha",
+      "name": "Kresha",
+      "type": "city",
+      "parent": "morpethus",
+      "summary": "A city of Morpethus, birthplace of Kael and Julius."
+    },
+    {
+      "id": "shifting-ruins",
+      "name": "The Shifting Ruins",
+      "type": "ruins",
+      "parent": "morpethus",
+      "summary": "Ancient ruins whose layout keeps shifting, revealing new ancient text every month.",
+      "description": "From the academy, the nearest city is a two-to-three-hour hike north through forest. From there the way to the ruins goes by carriage. Above ground stand only a pair of torn-down buildings with mossy stone walls. A hidden ladder-shaft leads below, where water leaks from the roof and runs in a stream through the chambers. Monsters dwell there.",
+      "notes": "The lore calls them only \"the ruins\"; the name here is descriptive."
     },
     {
       "id": "herakos",
       "name": "Herakos",
+      "type": "territory",
+      "typeLabel": "Nation",
+      "at": [
+        910,
+        806
+      ],
+      "summary": "A country born from war: sunny, open and technologically advanced, and Morpethus' rival.",
+      "description": "Coming from Morpethus, Herakos seems like another world. It has more sun yet is more comfortable, and everything is more open. Its buildings are about half the height of Morpethus', which gives a sense of community. Its outermost central city alone has about four colosseums. Its technology is the most impressive part.\n\nIts children are raised and enlisted through childhood and enlistment offices. Morpethus' academy once sent students to spy on them.",
+      "history": "Its age goes back further than Rujiper. It began as the city-state Thebes, which lasted a couple of hundred years until the mega-country Alexandria took over the whole continent. When Alexandria fell, its lands split into Rujiper, which covered modern-day Jovia, Herakos, Morpethus and one other country.\n\nThe journey from Morpethus takes about twenty days through rough terrain, patrols and weather.",
+      "current": "Tension with Morpethus. Herakos has raided villages disguised as Aldren forces."
+    },
+    {
+      "id": "herakos-capital",
+      "name": "The Herakos Capital",
       "type": "city",
-      "at": [910, 806]
+      "parent": "herakos",
+      "at": [
+        885,
+        860
+      ],
+      "model": "metropolis",
+      "typeLabel": "Capital",
+      "summary": "The heart of Herakos, on the eastern shore of the great inland lake.",
+      "description": "Like the rest of Herakos it is open and sunlit, its buildings about half the height of Morpethus'. Its outer central city alone has about four colosseums."
+    },
+    {
+      "id": "carthage",
+      "name": "Carthage",
+      "type": "city",
+      "parent": "herakos",
+      "model": "port",
+      "typeLabel": "Port city",
+      "summary": "Port city on a wide channel that leads straight into the ocean; where the Gellum sets sail.",
+      "description": "Every year, around the 15th of December, the Gellum's 55 contestants set out from here by ship for the five islands. It is home to the Domus Ardoris, the largest academy in Herakos. A small town lies about two days' travel away."
+    },
+    {
+      "id": "domus-ardoris",
+      "name": "Domus Ardoris",
+      "type": "building",
+      "parent": "carthage",
+      "model": "academy",
+      "typeLabel": "Academy",
+      "summary": "The largest academy in Herakos, a gigantic campus in Carthage.",
+      "description": "It is about half the size of the Morpethos Central Academy, yet still massive. Yael lives on its campus, though he takes no classes there."
+    },
+    {
+      "id": "herakos-colosseum",
+      "name": "The Colosseum",
+      "type": "landmark",
+      "parent": "herakos",
+      "model": "colosseum",
+      "typeLabel": "Colosseum",
+      "summary": "Tournament arena of sandstone before thousands of spectators. Partly destroyed and now thought cursed.",
+      "description": "Fighters register with a name, a rank and an alias, then fight numbered matches on a hard sandstone floor while a commentator calls them in.",
+      "current": "The tournament is on indefinite hold. The building was partly destroyed and is seen as cursed. The rest of the city is unaffected, apart from the streets the skull flew over.",
+      "tags": [
+        "Damaged"
+      ]
+    },
+    {
+      "id": "coeles-compound",
+      "name": "Coeles Compound",
+      "type": "castle",
+      "parent": "herakos",
+      "model": "compound",
+      "typeLabel": "Compound",
+      "summary": "The Coeleus family's compound, behind a barrier that scatters the light.",
+      "description": "Inside, large twin doors open onto a giant hall that ends in a chair like a royal throne. Those present bow or kneel when Yael's father enters."
     },
     {
       "id": "jovia",
       "name": "Jovia",
       "type": "region",
-      "at": [1027, 707],
-      "labelSize": 0.8
+      "at": [
+        1027,
+        707
+      ],
+      "labelSize": 0.8,
+      "aliases": [
+        "Jovial"
+      ],
+      "summary": "One of the modern countries that split from Rujiper, alongside Herakos and Morpethus."
+    },
+    {
+      "id": "mortivarra",
+      "name": "Mortivarra",
+      "type": "region",
+      "at": [
+        932,
+        469
+      ],
+      "aliases": [
+        "Mortevera"
+      ],
+      "summary": "A land on the northern shore of the great northern lake."
     },
     {
       "id": "iskara",
       "name": "Iskara",
       "type": "region",
-      "at": [1144, 775],
-      "labelSize": 0.8
+      "typeLabel": "Nation",
+      "at": [
+        1144,
+        775
+      ],
+      "labelSize": 0.8,
+      "summary": "A nation of the continent, keeper of a legendary sword's shrine."
+    },
+    {
+      "id": "iskara-shrine",
+      "name": "Shrine of the Sword",
+      "type": "temple",
+      "parent": "iskara",
+      "model": "shrine",
+      "typeLabel": "Shrine",
+      "summary": "A shrine in Iskara that holds a legendary sword.",
+      "description": "Said to hold one of the legendary artifacts that, the lore holds, descended from King Arthur.",
+      "notes": "Known only from what players have said; details unconfirmed."
+    },
+    {
+      "id": "bordertown",
+      "name": "Bordertown",
+      "type": "town",
+      "summary": "A frontier town on the edge of the realms, where academy students were sent.",
+      "description": "Here the students learned that Herakos has long posed as Aldren forces to ransack villages and turn them against the crown. The group spent a few days here before packing up for the expedition back to the academy."
+    },
+    {
+      "id": "lumirion",
+      "name": "Ruins of Lumirion",
+      "type": "dungeon",
+      "model": "ruins",
+      "typeLabel": "Underground country",
+      "summary": "An ancient underground country from before fire, now ruins of eight or more floors in a mountain range.",
+      "description": "Not much is known about this ancient civilization. Everything known was recovered from books brought out by delvers. It was a country from before fire, before people could set things ablaze. It was probably brought to ruin by frost terror attacks, and those creatures roam every one of its eight or more floors. Wyrms live in the mountain range around it, and once a dragon did.",
+      "history": "Morpethus fought a war with Lumirion and left troops behind in its territory. The academy has sent students on missions into its ruins."
+    },
+    {
+      "id": "library-of-alexandria",
+      "name": "Library of Alexandria",
+      "type": "landmark",
+      "model": "library",
+      "summary": "The legendary library of fallen Alexandria. Its trials replay the past.",
+      "description": "Its creator, the first Genius and Chief Advisor of Alexandria, built it to keep everything inside safe and to keep building on it. It holds what hundreds of thousands to hundreds of millions of seekers brought in, and everything Alexandria knew before it fell. Its halls are endless: hardwood floors, balconies and bookcases holding hundreds of thousands of books. Its chapters replay past events as trials, among them Thebes, Yggdrasil and Morpethus' rebellion. Its most protected place is a circular room of bookshelves around a stone platform.",
+      "history": "The Gellum's axe Forseti was used as a key to open it, dropping that year's contestants inside. When Alexandria burned, the library's purpose was lost and it lived on only as a legend. Its creator's control over it has long since dwindled toward nothing.",
+      "notes": "Where it stands in the world is not recorded."
+    },
+    {
+      "id": "gellum",
+      "name": "The Gellum Isles",
+      "type": "region",
+      "typeLabel": "Islands",
+      "summary": "A string of five islands south of the continent, fought over every year for the axe Forseti.",
+      "description": "The Gellum is held every year around the 15th of December. Fifty-five contestants in at most twenty groups sail from Carthage. After a day's preparation a horn sounds, and they fight for a week to capture the majority of the five islands. There are no rules. Afterwards the island holders fight or bargain, and whoever owns all five wins Forseti, a legendary axe kept on a small island of its own.\n\nForseti's fable is that of a long-lost warrior who conquered these five islands. Each swing brings earthquakes and waves.",
+      "current": "In the last Gellum all human life on the islands was extinguished except for those who escaped. Thousands are now rebuilding the final battlegrounds.",
+      "notes": "They lie south of the continent, beyond the edge of this map.",
+      "at": [
+        512,
+        1238
+      ]
     }
   ]
 }

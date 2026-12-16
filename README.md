@@ -33,6 +33,7 @@ js/world3d/           the 3D view, loaded on demand:
   terrain-data.js       runs the worker and wraps its result
   relief.js             terrain chunks with level of detail, water, the plinth
   forest.js             instanced trees, culled and thinned by distance
+  landmarks.js          small low-poly models of cities and landmarks
   territory-overlay.js  borders and highlights painted onto the terrain
   camera-rig.js         orbit camera: pan, rotate, tilt, zoom, fly-to, picking
   shaders.js            GLSL for terrain, water and plinth
@@ -100,6 +101,11 @@ Every field except `id` is optional, and sections with nothing in them are not s
 | `glyph` | Use another type's symbol. |
 | `typeLabel` | Overrides the word shown above the name (e.g. `"Free City"`). |
 | `submap`, `map` | See *Maps within maps*. |
+| `model` | The 3D model drawn for the place. See *Models of places*. |
+| `ruined` | `true` draws the 3D model broken: gaps in the walls, toppled towers, burnt-out houses. |
+| `facing`, `modelScale` | Turn the 3D model by this many degrees, or scale it (`1` is normal size). |
+
+A place with no `at` is still listed in its parent's panel and found by search, but has no marker until it is placed (see *Placement mode*).
 
 **Text formatting** works in any text field: `**bold**`, `*italic*`, `- ` at the start of lines for a list, and `[[id]]` or `[[id|shown text]]` to link to another place. A text field may also be an array of paragraphs.
 
@@ -153,6 +159,27 @@ The landscape comes from the map image itself, not from separate data: the gener
 | `R` / `F` | Tilt up / down |
 | `0`, ⛶ button or the atlas title | Whole world |
 
+### Models of places
+
+Placed cities, towns, villages, castles, ruins, dungeons, temples and landmarks stand on the 3D land as small models. They grow in after the land has risen and fold away before it flattens. A place's marker floats just above its model. Each model settles onto the slope it stands on. Its houses and walls keep off the water and clear the trees around them. A place keeps the same look every time: its random details come from its `id`.
+
+The model follows the place's `type`; set `model` to choose another:
+
+| `model` | What it shows | Default for |
+| --- | --- | --- |
+| `village`, `town`, `city` | Houses; a town adds a church tower, a city a wall ring and a keep | `village`, `town`, `city` |
+| `capital` | A large walled city with a castle on a mound | |
+| `metropolis` | An open city of low flat-roofed buildings, two colosseums and a tall spire | |
+| `port` | Houses on the shore; a road and pier run to the nearest water, with boats | |
+| `castle` | Curtain walls, corner towers and a keep | `castle` |
+| `compound` | A walled compound of flat-roofed halls | |
+| `academy` | A domed auditorium ringed by six departments, dormitories behind | |
+| `colosseum` | A two-tier oval arena | |
+| `shrine` | A columned temple with a sword on a pedestal | `temple` |
+| `ruins` | Broken walls and fallen columns around a way down | `ruins`, `dungeon` |
+| `library` | A columned hall under a dome | |
+| `tower` | A slender monument | `landmark` |
+
 The 3D view needs WebGL 2. Where it is missing the button doesn't appear and the 2D atlas works as before. The view lowers its own resolution on slow devices. Sub-maps (a city's own map, say) are 2D only: opening one lays the world flat first.
 
 ## Maps within maps
@@ -177,6 +204,7 @@ Open the atlas with `?edit` (e.g. `http://localhost:8000/?edit`) to place things
 - **Move the mouse** to see map coordinates.
 - **Click empty map** to copy the coordinates there, or to create a new place at that spot. The *Within* field guesses the parent from any outlined area you clicked inside.
 - **Drag a marker** to move it.
+- **Select an unplaced place → Place on map**, then click where it stands. `Esc` cancels.
 - **Select a place → Trace area** to outline it: click points around it, `Backspace` removes the last point, `Enter` finishes.
 - **Download changes** saves the updated `locations.json`. Replace the file in the repository with it to keep the changes.
 

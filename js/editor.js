@@ -86,6 +86,8 @@ export class Editor {
   folioTools(loc) {
     const at = Array.isArray(loc.at) ? `[${loc.at.map(Math.round).join(', ')}]` : 'not placed';
     const tracing = this.trace?.id === loc.id;
+    const placing = this.placing === loc.id;
+    const placed = Array.isArray(loc.at);
     const area = Array.isArray(loc.area) ? `${loc.area.length} points` : 'none';
     return `
       <section class="folio__sec folio__tools" data-no-pan>
@@ -98,11 +100,14 @@ export class Editor {
         </dl>
         <p class="folio__toolhint">${tracing
           ? 'Click the map to add points. <kbd>Backspace</kbd> removes the last, <kbd>Enter</kbd> finishes.'
-          : 'Drag the marker to move it.'}</p>
+          : placing ? 'Click the map where it stands. <kbd>Esc</kbd> cancels.'
+          : placed ? 'Drag the marker to move it.' : 'Not on the map yet.'}</p>
         <div class="folio__toolrow">
           ${tracing
             ? '<button type="button" data-tool="finish">Finish outline</button><button type="button" data-tool="cancel">Cancel</button>'
-            : `<button type="button" data-tool="trace">${loc.area ? 'Redraw' : 'Trace'} area</button>
+            : placing ? '<button type="button" data-tool="cancel-place">Cancel</button>'
+            : `${placed ? '' : '<button type="button" data-tool="place">Place on map</button>'}
+               <button type="button" data-tool="trace">${loc.area ? 'Redraw' : 'Trace'} area</button>
                ${loc.area ? '<button type="button" data-tool="clear-area">Remove area</button>' : ''}
                <button type="button" data-tool="copy">Copy JSON</button>`}
         </div>
@@ -111,6 +116,7 @@ export class Editor {
 
   onSelect(loc) {
     if (this.trace && (!loc || loc.id !== this.trace.id)) this.endTrace(false);
+    if (this.placing && (!loc || loc.id !== this.placing)) this.endPlace();
     this.closePop();
     // Tool buttons are re-rendered with the folio; listen at document level once.
     if (!this.toolsBound) {
@@ -122,7 +128,9 @@ export class Editor {
         const l = this.store.get(id);
         if (!l) return;
         const t = b.dataset.tool;
-        if (t === 'trace') this.startTrace(l);
+        if (t === 'place') this.startPlace(l);
+        else if (t === 'cancel-place') this.endPlace();
+        else if (t === 'trace') this.startTrace(l);
         else if (t === 'finish') this.endTrace(true);
         else if (t === 'cancel') this.endTrace(false);
         else if (t === 'clear-area') { delete l.area; this.touch(l); }
@@ -137,6 +145,12 @@ export class Editor {
     if (document.body.classList.contains('is-3d')) return; // placement works on the flat map
     if (e.target.closest('.mk, [data-no-pan], .folio, .masthead, .helm')) return;
     const [x, y] = this.viewport.screenToWorld(e.clientX, e.clientY).map(Math.round);
+    if (this.placing) {
+      const loc = this.store.get(this.placing);
+      this.endPlace();
+      if (loc) { loc.at = [x, y]; this.touch(loc); this.select(loc.id, { fly: false }); }
+      return;
+    }
     if (this.trace) {
       this.trace.points.push([x, y]);
       this.drawTrace();
@@ -253,6 +267,31 @@ export class Editor {
     window.addEventListener('pointerup', up);
   }
 
+  /* ---------- placing a place that has no position yet ---------- */
+
+  startPlace(loc) {
+    this.closePop();
+    if (this.trace) this.endTrace(false);
+    this.placing = loc.id;
+    this.stage.classList.add('is-tracing');
+    // Escape cancels placing only, not the open folio as well.
+    this.onPlaceKey ||= (e) => {
+      if (e.key !== 'Escape' || !this.placing) return;
+      e.stopImmediatePropagation();
+      this.endPlace();
+    };
+    window.addEventListener('keydown', this.onPlaceKey, true);
+    this.refresh();
+  }
+
+  endPlace() {
+    if (!this.placing) return;
+    this.placing = null;
+    this.stage.classList.remove('is-tracing');
+    window.removeEventListener('keydown', this.onPlaceKey, true);
+    this.refresh();
+  }
+
   /* ---------- tracing areas ---------- */
 
   startTrace(loc) {
@@ -301,6 +340,7 @@ export class Editor {
     this.dirty.add(loc._source || this.store.atlas.locationSources[0]);
     this.updateBar();
     this.refresh();
+    this.store.emit();   // the 3D view rebuilds its models and borders
   }
 
   download() {

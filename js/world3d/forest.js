@@ -103,6 +103,31 @@ export class Forest {
     }
   }
 
+  /**
+   * Fell the trees standing inside any of the given circles ({ x, z, r }),
+   * so buildings are not pierced by them. Earlier clearings are restored first.
+   */
+  clear(circles) {
+    for (const cell of this.cells) {
+      for (const mesh of cell.meshes) {
+        const arr = mesh.instanceMatrix.array;
+        if (!mesh.userData.orig) {
+          if (!circles.length) continue;
+          mesh.userData.orig = arr.slice();
+        }
+        const orig = mesh.userData.orig;
+        arr.set(orig);
+        for (let n = 0; n < mesh.userData.total; n++) {
+          const x = orig[n * 16 + 12], z = orig[n * 16 + 14];
+          if (circles.some((c) => (x - c.x) ** 2 + (z - c.z) ** 2 < c.r * c.r)) {
+            arr.fill(0, n * 16, n * 16 + 16);   // zero scale: not drawn
+          }
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+    }
+  }
+
   dispose() {
     for (const c of this.cells) for (const m of c.meshes) { m.geometry.dispose(); m.dispose?.(); }
     this.material.dispose();
