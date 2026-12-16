@@ -116,6 +116,22 @@ export class World3D {
       mapH: this.map.height,
     });
     this.rig.onInput = () => this.onUserMove?.();
+    this.rig.onZoomInput = () => this.onZoomInput?.();
+
+    // Scrolling while the land rises or folds is not lost: it is gathered up
+    // and applied as soon as the new view takes over.
+    this.queuedZoom = null;
+    this.stage.addEventListener('wheel', (e) => {
+      if (!this.busy) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      else if (e.deltaMode === 2) dy *= this.vh;
+      const f = e.ctrlKey ? Math.exp(-dy * 0.01) : Math.exp(-clamp(dy, -120, 120) * 0.0022);
+      const q = this.queuedZoom || { f: 1 };
+      this.queuedZoom = { f: clamp(q.f * f, 0.4, 2.5), x: e.clientX, y: e.clientY };
+    }, { passive: false, capture: true });
 
     this.store.on(() => this.overlay.setTerritories(territoriesOn(this.store, this.mapId)));
     // Resizing clears the canvas, so it waits for the start of the next frame,
@@ -269,13 +285,20 @@ export class World3D {
     ];
   }
 
-  async enter() {
+  /**
+   * Raise the land. `ms` sets the length of the transition; `settle` scales
+   * the final camera distance (below 1 ends a little closer, as when the
+   * change was set off by zooming in).
+   */
+  async enter({ ms = ENTER_MS, settle = 1.08 } = {}) {
     if (this.active || this.busy) return;
     this.busy = true;
+    this.queuedZoom = null;
     await this.prepare();
     this.resize();
     const vp = this.viewport2d;
     vp.stop();
+    vp.release();
     vp.enabled = false;
     const rig = this.rig;
     const u = this.relief.uniforms;
@@ -304,10 +327,10 @@ export class World3D {
     // 2. The land rises and the camera tips the map up into a model.
     const end = {
       x: start.x, z: start.z,
-      dist: clamp(start.dist * 1.08, rig.minDist, rig.maxDist),
+      dist: clamp(start.dist * settle, rig.minDist, rig.maxDist),
       yaw: TURN, pitch: TILT,
     };
-    await this.animate(ENTER_MS, (t) => {
+    await this.animate(ms, (t) => {
       u.uStyle.value = ease(seg(t, 0.0, 0.5));
       u.uOverlay.value = u.uStyle.value;
       u.uRise.value = ease(seg(t, 0.1, 0.78));
@@ -325,11 +348,14 @@ export class World3D {
     rig.enabled = true;
     this.busy = false;
     if (this.pendingFocus) { const f = this.pendingFocus; this.pendingFocus = null; this.focus(...f); }
+    else if (this.queuedZoom) { const q = this.queuedZoom; rig.zoomBy(1 / q.f, q.x, q.y); }
+    this.queuedZoom = null;
   }
 
-  async exit() {
+  async exit({ ms = EXIT_MS } = {}) {
     if (!this.active || this.busy) return;
     this.busy = true;
+    this.queuedZoom = null;
     const vp = this.viewport2d;
     const rig = this.rig;
     const u = this.relief.uniforms;
@@ -346,7 +372,7 @@ export class World3D {
     const end = { x: (fcx - x) / s, z: (fcy - y) / s, dist: rig.distForScale(s), yaw: 0, pitch: Math.PI / 2 };
     rig.setInsets(insets);
 
-    await this.animate(EXIT_MS, (t) => {
+    await this.animate(ms, (t) => {
       const c = ease(seg(t, 0, 0.78));
       rig.setPose({
         x: lerp(start.x, end.x, c), z: lerp(start.z, end.z, c),
@@ -370,6 +396,8 @@ export class World3D {
     this.active = false;
     this.busy = false;
     this.markers.update();
+    if (this.queuedZoom) { const q = this.queuedZoom; vp.zoomBy(q.f, q.x, q.y); }
+    this.queuedZoom = null;
   }
 
   /* ---------- navigation used by the shared UI ---------- */
