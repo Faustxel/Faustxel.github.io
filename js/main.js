@@ -41,11 +41,13 @@ let folio;
 let editor = null;
 let world3d = null;      // the 3D atlas, loaded on first use
 let worldLoading = null;
+let autoViewOn = false;  // zoom-driven view changes, live once the atlas has booted
 const is3D = () => !!world3d?.active;
 
 const viewport = new Viewport(els.stage, els.world, {
-  onChange: () => markers && markers.update(),
+  onChange: () => { if (markers) markers.update(); watchZoom(); },
 });
+viewport.onZoomInput = noteZoomInput;
 
 /* ---------- maps ---------- */
 
@@ -375,7 +377,8 @@ function loadWorld() {
         image, viewport2d: viewport, markers,
       });
       world3d.onUserMove = dismissHint;
-      world3d.onFrame = () => { els.compass.style.transform = `rotate(${world3d.heading}rad)`; };
+      world3d.onZoomInput = noteZoomInput;
+      world3d.onFrame = () => { els.compass.style.transform = `rotate(${world3d.heading}rad)`; watchZoom(); };
       return world3d;
     });
     worldLoading.catch((err) => { console.error('[atlas] 3D view unavailable:', err); worldLoading = null; });
@@ -390,15 +393,18 @@ function setModeLabel(mode) {
   b.setAttribute('aria-pressed', mode === '3d' ? 'true' : 'false');
 }
 
-async function toggle3D() {
+function toggle3D() {
   if (world3d?.busy) return;
-  if (is3D()) return leave3D();
-  if (state.mapId !== store.atlas.rootMap) return;
+  return is3D() ? leave3D() : raise3D();
+}
+
+async function raise3D(opts) {
+  if (world3d?.busy || is3D() || state.mapId !== store.atlas.rootMap) return;
   setModeLabel('busy');
   try {
     const w = await loadWorld();
     setTerritoryHover(null);
-    await w.enter();
+    await w.enter(opts);
     setModeLabel('3d');
     dismissHint();
   } catch (err) {
@@ -406,14 +412,77 @@ async function toggle3D() {
     setModeLabel('2d');
     toast('The land could not be raised on this device.');
   }
+  rearm();
 }
 
-async function leave3D() {
+async function leave3D(opts) {
   if (!world3d || !world3d.active) return;
   setModeLabel('busy');
   setTerritoryHover(null);
-  await world3d.exit();
+  await world3d.exit(opts);
   setModeLabel('2d');
+  rearm();
+}
+
+/*
+ * Zooming changes the view by itself: zoom in far enough on the flat map and
+ * the land rises; zoom back out of the 3D world and it lays itself flat.
+ * The two thresholds are apart, so the view never flips back and forth, and
+ * each fires only when it is crossed by the reader's own zooming. Flying to
+ * a place never changes the view, and neither does choosing a view with the
+ * button: after "Lay it flat" deep in, zooming further stays flat.
+ */
+const AUTO_VIEW = {
+  raiseAt: 2.2,      // 2D zoom (1 = whole map) at which the land rises
+  flattenAt: 1.45,   // 3D zoom at which it lays itself flat again
+  prepareAt: 1.35,   // start building the 3D world on the way in
+  enterMs: 2000,     // shorter transitions than the button's, to keep pace
+  exitMs: 1700,
+};
+const armed = { raise: true, flatten: false };
+let lastZoomInput = -1e9;
+let autoBusy = false;
+
+function noteZoomInput() { lastZoomInput = performance.now(); }
+
+function rearm() {
+  const z = currentZoom();
+  armed.raise = !is3D() && z < AUTO_VIEW.raiseAt * 0.9;
+  armed.flatten = is3D() && z > AUTO_VIEW.flattenAt * 1.15;
+}
+
+function watchZoom() {
+  if (!autoViewOn || !canRaise || editor || autoBusy || world3d?.busy) return;
+  if (!state.mapId || state.mapId !== store.atlas.rootMap) return;
+  const z = currentZoom();
+  const byHand = performance.now() - lastZoomInput < 600;
+  if (is3D()) {
+    if (z > AUTO_VIEW.flattenAt * 1.15) armed.flatten = true;
+    else if (armed.flatten && byHand && z <= AUTO_VIEW.flattenAt) autoView('flat');
+    return;
+  }
+  if (z < AUTO_VIEW.raiseAt * 0.9) armed.raise = true;
+  if (z >= AUTO_VIEW.prepareAt && byHand) loadWorld().then((w) => w.prepare()).catch(() => {});
+  if (armed.raise && byHand && z >= AUTO_VIEW.raiseAt) autoView('raise');
+}
+
+async function autoView(to) {
+  autoBusy = true;
+  armed.raise = armed.flatten = false;
+  try {
+    if (to === 'flat') return await leave3D({ ms: AUTO_VIEW.exitMs });
+    // The world may still be building: wait for it, then make sure the
+    // reader hasn't zoomed back out (or moved on) in the meantime.
+    const w = await loadWorld();
+    await w.prepare();
+    if (is3D() || w.busy || state.mapId !== store.atlas.rootMap || viewport.zoom < AUTO_VIEW.raiseAt * 0.9) return;
+    await raise3D({ ms: AUTO_VIEW.enterMs, settle: 0.82 });
+  } catch {
+    /* the button reports problems; zooming just stays flat */
+  } finally {
+    autoBusy = false;
+    rearm();
+  }
 }
 
 /* ---------- hint & toast ---------- */
@@ -527,6 +596,8 @@ async function boot() {
   await showMap(start ? store.mapOf(start) : store.atlas.rootMap);
   els.stage.classList.add('is-ready');
   if (start) select(start.id, { history: false });
+  autoViewOn = true;
+  rearm();
   els.stage.focus({ preventScroll: true });
 }
 

@@ -135,7 +135,9 @@ Any realm-type place (empire, kingdom, republic, region, province, territory) wi
 
 ## The 3D view
 
-**Raise the land** (above the zoom buttons) turns the map into a 3D model of the world. The camera tilts while mountains, hills and valleys rise out of the painted map, then **Lay it flat** folds it back. Both directions are animated with no cut, and the view lands on exactly the spot you were looking at. All places, outlines and the panel work the same as in 2D.
+Zoom in on the world map and the land rises by itself into a 3D model of the world. Zoom back out and it lays itself flat again. You can also switch either way at any zoom with **Raise the land** / **Lay it flat** (above the zoom buttons). The button's choice sticks: lay the land flat while zoomed in and it stays flat as you zoom further, until you next zoom out and back in. Flying to a place never changes the view; only your own zooming does. The zoom levels where this happens are `AUTO_VIEW` in `js/main.js` (the land rises at 2.2× the whole-map zoom and flattens below about 1.45×). Placement mode (`?edit`) turns this off. If you keep scrolling while the view is changing, that zoom is applied once the change is done.
+
+As the land rises the camera tilts and mountains, hills and valleys grow out of the painted map; flattening runs the same change in reverse. Both directions are animated with no cut, and the view lands on exactly the spot you were looking at. All places, outlines and the panel work the same as in 2D.
 
 The landscape comes from the map image itself, not from separate data: the generator reads coast, sea, rivers, lakes, the painted mountain ranges, forests and dry country from the pixels. So the model shows the map's own geography and nothing that isn't on it. If you replace the world map image, the 3D world follows. It is built in a background thread the first time it is needed (or quietly in advance on large screens) and takes a second or two.
 

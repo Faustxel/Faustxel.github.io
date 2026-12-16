@@ -23,6 +23,7 @@ export class Viewport {
     this.stage = stage;
     this.world = world;
     this.onChange = onChange || (() => {});
+    this.onZoomInput = null; // called whenever the reader zooms by hand
 
     this.mapW = 1;
     this.mapH = 1;
@@ -147,6 +148,7 @@ export class Viewport {
   }
 
   zoomTo(scale, clientX, clientY, animate = true) {
+    this.onZoomInput?.();
     this.fly = null;
     this.inertia = null;
     const target = clamp(scale, this.minScale, this.maxScale);
@@ -288,6 +290,14 @@ export class Viewport {
     window.addEventListener('resize', () => this.onResize());
   }
 
+  /** Forget any gesture in progress (another view is taking over input). */
+  release() {
+    this.pointers.clear();
+    this.pinch = null;
+    this.drag = null;
+    this.stage.classList.remove('is-dragging');
+  }
+
   onResize() {
     const prevFit = this.fitScale;
     const [cx, cy] = [this.vw / 2, this.vh / 2];
@@ -338,6 +348,7 @@ export class Viewport {
       const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       const mid = [(a.x + b.x) / 2 - this.left, (a.y + b.y) / 2 - this.top];
       const s = clamp(this.pinch.s * (dist / this.pinch.dist), this.minScale * 0.9, this.maxScale * 1.1);
+      this.onZoomInput?.();
       const x = mid[0] - this.pinch.world[0] * s;
       const y = mid[1] - this.pinch.world[1] * s;
       this.x = x; this.y = y; this.s = s;

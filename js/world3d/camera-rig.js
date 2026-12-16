@@ -49,6 +49,7 @@ export class CameraRig {
     this.gesture = null;
     this.suppressClick = false;
     this.onInput = null;
+    this.onZoomInput = null;    // called whenever the reader zooms by hand
 
     this.tmp = new THREE.Vector3();
     this.bind();
@@ -226,6 +227,7 @@ export class CameraRig {
   /* ---------- convenience moves ---------- */
 
   zoomBy(f, clientX, clientY) {
+    this.onZoomInput?.();
     this.stop();
     const nd = clamp(this.goal.dist * f, this.minDist, this.maxDist);
     const real = nd / this.goal.dist;
@@ -276,6 +278,7 @@ export class CameraRig {
       const hit = this.pick(e.clientX, e.clientY);
       if (!hit) return;
       this.onInput?.();
+      this.onZoomInput?.();
       this.flyTo({ x: hit.x, z: hit.z, dist: this.cur.dist * (e.shiftKey ? 2 : 0.45) }, 700);
     });
     el.addEventListener('click', (e) => {
@@ -314,6 +317,7 @@ export class CameraRig {
       const angle = Math.atan2(b.y - a.y, b.x - a.x);
       const midY = (a.y + b.y) / 2;
       const g = this.gesture;
+      if (Math.abs(g.dist / dist - 1) > 0.002) this.onZoomInput?.();
       this.goal.dist = clamp(this.goal.dist * (g.dist / dist), this.minDist, this.maxDist);
       this.goal.yaw -= wrapAngle(angle - g.angle);
       this.goal.pitch = clamp(this.goal.pitch + (midY - g.midY) * 0.004, PITCH_MIN, PITCH_MAX);
