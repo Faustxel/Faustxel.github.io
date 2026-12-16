@@ -76,7 +76,12 @@ Each place is one object in the `locations` array of `data/locations.json`. The 
     { "kind": "event", "title": "…", "status": "resolved" }
   ],
   "notes": "Anything else.",
-  "sections": [ { "title": "Any heading you like", "text": "…" } ],
+  "sections": [
+    { "title": "Any heading you like", "text": "…" },
+    { "title": "Where this is", "text": "…", "basis": "reading" },
+    { "title": "What is said", "text": "…", "basis": "rumour" }
+  ],
+  "unknown": ["Questions play has not answered yet."],
   "tags": ["Starting point"],
   "aliases": ["Other names it is known by"],
   "image": "assets/art/herakos.webp"
@@ -94,7 +99,10 @@ Every field except `id` is optional, and sections with nothing in them are not s
 | `area` | Optional outline: `[[x, y], [x, y], …]`. Drawn as a dashed border and hatched when selected. Selecting the place zooms to fit the outline. On a realm type it makes the place a *territory* (see below). |
 | `color` | Optional accent colour, used for the outline and the panel (e.g. a kingdom's heraldry). Territories are highlighted in this colour in both views. |
 | `territory` | `true` treats an outlined place of any type as a territory; `false` stops an outlined realm from being one. |
-| `zoom` | `[min, max]` zoom range in which the marker is shown. Overrides the type's default. `1` means the whole map fits the screen. |
+| `zoom` | `[min, max]` zoom range in which the marker is shown. Overrides the type's default. `1` means the whole map fits the screen; `null` as max means no upper limit (e.g. a capital: `[0, null]`). |
+| `labelPriority` | Extra weight when names crowd each other (e.g. `2` for a capital). Higher wins. |
+| `sections[].basis` | Marks a section as something other than established canon. `"reading"`: the cartographer's inference from the map and the lore, not stated in play. `"rumour"`: hearsay or unconfirmed claims. Both are shown in italics under a small note. Leave it out for canon. |
+| `unknown` | A list of open questions, shown at the end of the panel as *Still unknown*. Use it to keep a gap a gap rather than filling it with guesses. |
 | `labelPos` | `right` (default), `left`, `above` or `below`: where a marker's name sits. |
 | `labelSize`, `labelAngle` | Size multiplier and rotation in degrees for realm lettering. |
 | `marker` | Set it to `"label"` to draw any place as lettering only, without a symbol (e.g. a large forest). |
@@ -121,7 +129,16 @@ Types are defined in `js/types.js`. Each one sets its symbol, the zoom levels wh
 | wild | `forest`, `mountain`, `landmark`, `poi` | Naturalist's-notebook style. |
 | establishment | `building`, `tavern`, `temple`, `shop` | Small and intimate, with a signboard type label. |
 
-Small places only appear once you zoom in far enough: towns, villages, buildings and so on. Selecting a place always shows its children, whatever the zoom.
+### How names appear as you zoom
+
+Names come and go with the zoom, as on a road atlas or a web map:
+
+- **Whole world:** kingdoms and nations, capitals and a few major landmarks.
+- **Closer:** regions, cities, landmarks, then towns, castles and ruins.
+- **Close in:** the kingdom lettering fades out; villages and districts appear.
+- **Street level:** buildings and establishments; region lettering fades last.
+
+Each type's range is its `zoom` in `js/types.js` (a place's own `zoom` overrides it). Names fade in and out over a short band at each end of their range rather than popping. Where names would overlap, the more important place keeps its name (the selected place first, then the one under the pointer, then by type and `labelPriority`) and the others step aside. A small **+n** on the one that stayed lists them; click it to choose one. Realm lettering never hides a place's name: where they cross, the lettering fades back. Selecting a place always shows it and its children, whatever the zoom. The 2D map and the 3D view use the same rules.
 
 To add a new type, add one line to `TYPES` in `js/types.js` and, if you like, a symbol to `GLYPHS`.
 
@@ -177,6 +194,7 @@ The model follows the place's `type`; set `model` to choose another:
 | `colosseum` | A two-tier oval arena | |
 | `shrine` | A columned temple with a sword on a pedestal | `temple` |
 | `ruins` | Broken walls and fallen columns around a way down | `ruins`, `dungeon` |
+| `pit` | A black hole in the ground with a broken rim, cracks and dead trunks | |
 | `library` | A columned hall under a dome | |
 | `tower` | A slender monument | `landmark` |
 | `none` | No model: just the marker (e.g. a castle that is already part of its city's model) | |
@@ -221,7 +239,8 @@ Nothing is saved anywhere until you download. The page warns you if you try to l
 | `+` `−` `0` | Zoom in / zoom out / whole map |
 | Arrow keys | Pan |
 | `/` | Search |
-| `Esc` | Close the panel |
+| `Esc` | Close the panel (or the **+n** list) |
+| **+n** on a marker | List the places close by whose names gave way, and pick one |
 | Atlas title | Back to the whole world map |
 
 Add `?debug` to the address to expose the atlas's internals as `atlasDebug` in the browser console.

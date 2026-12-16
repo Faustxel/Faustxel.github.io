@@ -356,7 +356,13 @@ els.stage.addEventListener('pointermove', (e) => {
     const p = lastPointer;
     if (!p) return;
     if (els.stage.classList.contains('is-dragging') || world3d?.busy || world3d?.dragging) return setTerritoryHover(null, true);
-    if (p.target.closest?.('.mk')) { hoverTerritory = null; world3d?.setHover(null); els.tip.classList.remove('is-on'); return; }
+    if (p.target.closest?.('.mk, .mk-pick')) {
+      // Over a name: a realm's lettering lights its land, as the land itself does.
+      hoverTerritory = null;
+      world3d?.setHover(markers.hoverId);
+      els.tip.classList.remove('is-on');
+      return;
+    }
     setTerritoryHover(territoryAt(p.x, p.y));
   });
 });

@@ -8,7 +8,7 @@
  *
  *   model   – optional kind, overriding the default for the type
  *             (city, capital, town, village, port, castle, compound, academy,
- *              colosseum, shrine, ruins, library, tower)
+ *              colosseum, shrine, ruins, pit, library, tower)
  *   ruined  – true draws the place broken: gaps in the walls, toppled towers,
  *             rubble
  *   facing  – optional rotation in degrees (the port's pier points along +x
@@ -238,7 +238,7 @@ for (const name of ['box', 'prism', 'cone', 'dome', 'house', 'tower']) {
 
 /** Footprint radius of each model, used to clear trees and find water. */
 const RADIUS = {
-  village: 8, town: 12, city: 17, capital: 25, metropolis: 22, port: 16, castle: 10,
+  pit: 21, village: 8, town: 12, city: 17, capital: 25, metropolis: 22, port: 16, castle: 10,
   compound: 12, academy: 24, colosseum: 15, shrine: 8, ruins: 12, library: 12, tower: 5,
 };
 
@@ -407,6 +407,27 @@ const MODELS = {
     b.box(0, 0, 4, 4, -3, 0.4, C.stoneDark, 0.3, 0x2b2620);
   },
 
+  /** A shaft into the dark: a broken rim, cracks and charred stumps around it. */
+  pit(b) {
+    b.prism(0, 0, 8.5, -6, 0.35, 0x14110e, 14, 0x0b0908);           // the void
+    for (let i = 0; i < 6; i++) {                                      // so a slope cannot swallow it
+      const a = (i / 6) * Math.PI * 2;
+      b.prism(Math.cos(a) * 4.6, Math.sin(a) * 4.6, 4.4, -6, 0.35, 0x14110e, 10, 0x0b0908);
+    }
+    for (let i = 0; i < 18; i++) {                                     // broken rim
+      const a = (i / 18) * Math.PI * 2 + b.rand() * 0.2, r = 9 + b.rand() * 1.4;
+      b.box(Math.cos(a) * r, Math.sin(a) * r, 2 + b.rand() * 2.2, 1.6, -3, 0.4 + b.rand() * 1.1, C.rubble, -a, C.char);
+    }
+    for (let i = 0; i < 9; i++) {                                      // cracks running out
+      const a = b.rand() * Math.PI * 2, len = 5 + b.rand() * 9, r = 10 + len / 2;
+      b.box(Math.cos(a) * r, Math.sin(a) * r, len, 0.45, -1, 0.06, 0x1d1915, -a);
+    }
+    for (let i = 0; i < 14; i++) {                                     // dead, unburnt trunks
+      const a = b.rand() * Math.PI * 2, r = 13 + b.rand() * 7;
+      b.box(Math.cos(a) * r, Math.sin(a) * r, 0.5, 0.5, -2, 1.5 + b.rand() * 4.5, 0x3a3128, a);
+    }
+  },
+
   library(b) {
     b.box(0, 0, 20, 13, -3, 1, C.stone);
     b.box(0, -1, 16, 9, 1, 7, C.marble, 0, C.stone);
@@ -425,7 +446,7 @@ const MODELS = {
 
 /** Model heights, used to lift a place's pin above its model. */
 const TOPS = {
-  metropolis: 19, village: 5, town: 10, city: 12, capital: 20, port: 10, castle: 14,
+  metropolis: 19, pit: 4, village: 5, town: 10, city: 12, capital: 20, port: 10, castle: 14,
   compound: 6, academy: 12, colosseum: 8, shrine: 9.5, ruins: 6, library: 13, tower: 12.5,
 };
 
