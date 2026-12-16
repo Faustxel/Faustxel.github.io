@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Campaign Atlas</title>
+  <meta name="theme-color" content="#51686f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap">
+  <link rel="stylesheet" href="css/atlas.css">
+</head>
+<body>
+  <main class="atlas" id="atlas">
+    <!-- The map stage: everything inside is driven by js/viewport.js -->
+    <div class="stage" id="stage" tabindex="0" aria-label="Map. Drag to pan, scroll to zoom.">
+      <div class="world" id="world">
+        <img class="world__image" id="world-image" alt="" draggable="false">
+        <svg class="world__areas" id="areas" aria-hidden="true"></svg>
+      </div>
+      <div class="markers" id="markers"></div>
+      <div class="stage__vignette" aria-hidden="true"></div>
+    </div>
+
+    <!-- Title, breadcrumb trail and search -->
+    <header class="masthead" id="masthead">
+      <button class="masthead__title" id="atlas-title" type="button" title="Return to the whole map"></button>
+      <nav class="trail" id="trail" aria-label="Location trail"></nav>
+      <div class="seek" id="seek">
+        <label class="seek__field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+          <input id="seek-input" type="search" placeholder="Seek a place…" autocomplete="off" spellcheck="false" aria-label="Search locations">
+          <kbd>/</kbd>
+        </label>
+        <ol class="seek__results" id="seek-results" role="listbox" hidden></ol>
+      </div>
+    </header>
+
+    <!-- Information folio for the selected location -->
+    <aside class="folio" id="folio" aria-live="polite" hidden>
+      <button class="folio__close" id="folio-close" type="button" aria-label="Close">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>
+      </button>
+      <div class="folio__scroll" id="folio-body"></div>
+    </aside>
+
+    <!-- Zoom controls -->
+    <div class="helm" id="helm">
+      <button type="button" data-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+      </button>
+      <button type="button" data-action="zoom-out" aria-label="Zoom out" title="Zoom out (−)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg>
+      </button>
+      <button type="button" data-action="reset" aria-label="Show the whole map" title="Whole map (0)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>
+      </button>
+    </div>
+
+    <p class="hint" id="hint">Drag to wander &middot; Scroll to zoom &middot; Click a place to read of it</p>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </main>
+
+  <noscript><p class="noscript">This atlas needs JavaScript to unfold.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
