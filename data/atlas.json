@@ -1,0 +1,16 @@
+{
+  "title": "Campaign Atlas",
+  "rootMap": "world",
+  "maps": {
+    "world": {
+      "name": "The Known World",
+      "image": "assets/maps/world.webp",
+      "width": 2000,
+      "height": 1500,
+      "maxZoom": 4
+    }
+  },
+  "locationSources": [
+    "data/locations.json"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "locations": [
+    {
+      "id": "morpethus",
+      "name": "Morpethus",
+      "type": "region",
+      "at": [865, 1225],
+      "tags": ["Starting point"]
+    },
+    {
+      "id": "herakos",
+      "name": "Herakos",
+      "type": "city",
+      "at": [910, 806]
+    },
+    {
+      "id": "jovia",
+      "name": "Jovia",
+      "type": "region",
+      "at": [1027, 707],
+      "labelSize": 0.8
+    },
+    {
+      "id": "iskara",
+      "name": "Iskara",
+      "type": "region",
+      "at": [1144, 775],
+      "labelSize": 0.8
+    }
+  ]
+}
