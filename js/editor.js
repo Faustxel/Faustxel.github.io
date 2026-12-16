@@ -134,6 +134,7 @@ export class Editor {
   /* ---------- clicking the map ---------- */
 
   onStageClick(e) {
+    if (document.body.classList.contains('is-3d')) return; // placement works on the flat map
     if (e.target.closest('.mk, [data-no-pan], .folio, .masthead, .helm')) return;
     const [x, y] = this.viewport.screenToWorld(e.clientX, e.clientY).map(Math.round);
     if (this.trace) {
@@ -223,6 +224,7 @@ export class Editor {
   /* ---------- dragging markers ---------- */
 
   onMarkerDown(e) {
+    if (document.body.classList.contains('is-3d')) return;
     const el = e.target.closest('.mk');
     if (!el || e.button !== 0 || this.trace) return;
     const loc = this.store.get(el.dataset.id);

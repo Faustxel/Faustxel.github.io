@@ -1,8 +1,8 @@
 # Campaign Atlas
 
-An interactive fantasy atlas for a D&D campaign. You can pan and zoom the map and click places to read about them. Places nest inside one another (kingdom → region → city → district → building).
+An interactive fantasy atlas for a D&D campaign. You can pan and zoom the map and click places to read about them. Places nest inside one another (kingdom → region → city → district → building). With one button the map rises into a 3D model of the same world, and lays itself flat again.
 
-It is a plain static site: HTML, CSS and JavaScript modules. It has no build step and no dependencies, so GitHub Pages serves it exactly as it is in the repository.
+It is a plain static site: HTML, CSS and JavaScript modules. It has no build step, and GitHub Pages serves it exactly as it is in the repository. The only third-party code is a trimmed copy of [Three.js](https://threejs.org) in `js/vendor/` (MIT licence alongside it). It is loaded only when the 3D view is wanted.
 
 ## Running it locally
 
@@ -26,6 +26,17 @@ js/folio.js           the information panel
 js/types.js           location types: glyphs, zoom ranges, panel layout per category
 js/store.js           loads the data and answers hierarchy questions
 js/editor.js          placement tools (only loaded with ?edit)
+js/territories.js     political geography shared by both views (which outlines are territories, hover picking)
+js/world3d/           the 3D view, loaded on demand:
+  world3d.js            the view itself: render loop, the rise/flatten transition, sync with the 2D map
+  terrain-worker.js     reads the map image and works out land, sea, mountains, forests and elevation
+  terrain-data.js       runs the worker and wraps its result
+  relief.js             terrain chunks with level of detail, water, the plinth
+  forest.js             instanced trees, culled and thinned by distance
+  territory-overlay.js  borders and highlights painted onto the terrain
+  camera-rig.js         orbit camera: pan, rotate, tilt, zoom, fly-to, picking
+  shaders.js            GLSL for terrain, water and plinth
+js/vendor/three.js    Three.js (minified, only the parts used)
 data/atlas.json       atlas title, maps, and which location files to load
 data/locations.json   the places themselves
 assets/maps/          map images
@@ -79,8 +90,9 @@ Every field except `id` is optional, and sections with nothing in them are not s
 | `type` | One of the types below. An unknown type is shown as a point of interest. |
 | `parent` | `id` of the place this one belongs to. Leave it out for top-level places. |
 | `at` | `[x, y]` in pixels of the map image. A place without `at` doesn't appear on the map, but you can still open it from its parent or from search. |
-| `area` | Optional outline: `[[x, y], [x, y], …]`. Drawn as a dashed border and hatched when selected. Selecting the place zooms to fit the outline. |
-| `color` | Optional accent colour, used for the outline and the panel (e.g. a kingdom's heraldry). |
+| `area` | Optional outline: `[[x, y], [x, y], …]`. Drawn as a dashed border and hatched when selected. Selecting the place zooms to fit the outline. On a realm type it makes the place a *territory* (see below). |
+| `color` | Optional accent colour, used for the outline and the panel (e.g. a kingdom's heraldry). Territories are highlighted in this colour in both views. |
+| `territory` | `true` treats an outlined place of any type as a territory; `false` stops an outlined realm from being one. |
 | `zoom` | `[min, max]` zoom range in which the marker is shown. Overrides the type's default. `1` means the whole map fits the screen. |
 | `labelPos` | `right` (default), `left`, `above` or `below`: where a marker's name sits. |
 | `labelSize`, `labelAngle` | Size multiplier and rotation in degrees for realm lettering. |
@@ -97,7 +109,7 @@ Types are defined in `js/types.js`. Each one sets its symbol, the zoom levels wh
 
 | Category | Types | Panel |
 | --- | --- | --- |
-| realm | `kingdom`, `region` | Lettered across the map with no pin. Panel has a large heraldic title, with *Lands & holdings* near the top. |
+| realm | `empire`, `kingdom`, `republic`, `region`, `province`, `territory` | Lettered across the map with no pin. Panel has a large heraldic title, with *Lands & holdings* near the top. |
 | settlement | `city`, `town`, `village`, `district` | Civic layout: *At present*, people, places within. |
 | site | `castle`, `dungeon`, `ruins` | Dark ink-wash header. Quests and threads come first. |
 | wild | `forest`, `mountain`, `landmark`, `poi` | Naturalist's-notebook style. |
@@ -110,6 +122,36 @@ To add a new type, add one line to `TYPES` in `js/types.js` and, if you like, a 
 ### Splitting the data
 
 `data/atlas.json` → `locationSources` lists every location file to load. When one file grows large you can split it, e.g. `data/locations/jovia.json`. A place can name a parent in any other file.
+
+## Territories and borders
+
+Any realm-type place (empire, kingdom, republic, region, province, territory) with an `area` outline is a **territory**. Borders are drawn from that outline and from nothing else, so the 2D map and the 3D model always agree. To draw a border, trace the area in placement mode (below).
+
+- Borders are faint until you need them. Top-level realms get a solid line; provinces and other subdivisions get a dashed one.
+- **Hovering** a territory traces its edge in its `color` and tints the inside a little. A label shows its name, its type (or `typeLabel`) and its `faction`. Moving from one territory to the next cross-fades, so the highlight never flickers.
+- **Clicking** a territory opens its panel and keeps it outlined while it is selected.
+- **Drilling down:** with nothing selected, hovering offers the broadest territory (the kingdom before its provinces). Once one is selected, hovering inside it offers the next level down.
+- Hover and selection are one shared state: switching views keeps them.
+
+## The 3D view
+
+**Raise the land** (above the zoom buttons) turns the map into a 3D model of the world. The camera tilts while mountains, hills and valleys rise out of the painted map, then **Lay it flat** folds it back. Both directions are animated with no cut, and the view lands on exactly the spot you were looking at. All places, outlines and the panel work the same as in 2D.
+
+The landscape comes from the map image itself, not from separate data: the generator reads coast, sea, rivers, lakes, the painted mountain ranges, forests and dry country from the pixels. So the model shows the map's own geography and nothing that isn't on it. If you replace the world map image, the 3D world follows. It is built in a background thread the first time it is needed (or quietly in advance on large screens) and takes a second or two.
+
+| 3D controls | |
+| --- | --- |
+| Drag | Pan |
+| Right-drag, or Shift/Ctrl/Alt + drag | Rotate and tilt |
+| Two fingers | Pinch to zoom, twist to rotate, drag up/down to tilt |
+| Scroll | Zoom towards the cursor |
+| Double-click | Fly in (Shift + double-click: out) |
+| ↺ ↻ buttons, `Q` / `E` | Turn the world |
+| Needle button, `N` | North up |
+| `R` / `F` | Tilt up / down |
+| `0`, ⛶ button or the atlas title | Whole world |
+
+The 3D view needs WebGL 2. Where it is missing the button doesn't appear and the 2D atlas works as before. The view lowers its own resolution on slow devices. Sub-maps (a city's own map, say) are 2D only: opening one lays the world flat first.
 
 ## Maps within maps
 
@@ -150,3 +192,5 @@ Nothing is saved anywhere until you download. The page warns you if you try to l
 | `/` | Search |
 | `Esc` | Close the panel |
 | Atlas title | Back to the whole world map |
+
+Add `?debug` to the address to expose the atlas's internals as `atlasDebug` in the browser console.

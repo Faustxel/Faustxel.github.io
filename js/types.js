@@ -52,7 +52,11 @@ export const CATEGORIES = {
 export const TYPES = {
   // Realms – lettered across the land rather than pinned
   kingdom:  { label: 'Kingdom',  category: 'realm',      marker: 'label', zoom: [0, 2.4],  rank: 9, labelSize: 1.6 },
+  empire:   { label: 'Empire',   category: 'realm',      marker: 'label', zoom: [0, 2.2],  rank: 10, labelSize: 1.8 },
+  republic: { label: 'Republic', category: 'realm',      marker: 'label', zoom: [0, 2.4],  rank: 9, labelSize: 1.5 },
   region:   { label: 'Region',   category: 'realm',      marker: 'label', zoom: [0, 6],    rank: 8, labelSize: 1.1 },
+  province: { label: 'Province', category: 'realm',      marker: 'label', zoom: [0.8, 6],  rank: 8, labelSize: 1 },
+  territory:{ label: 'Territory', category: 'realm',     marker: 'label', zoom: [0, 6],    rank: 8, labelSize: 1 },
 
   // Settlements
   city:     { label: 'City',     category: 'settlement', glyph: 'city',     zoom: [0, Infinity],   rank: 7 },
