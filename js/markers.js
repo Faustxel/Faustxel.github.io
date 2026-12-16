@@ -105,7 +105,7 @@ export class MarkerLayer {
     edge.setAttribute('points', pts);
     edge.setAttribute('class', 'area__edge');
     g.append(fill, edge);
-    if (loc.color) g.style.setProperty('--area-color', loc.color);
+    if (loc.color) { g.style.setProperty('--area-color', loc.color); g.style.setProperty('--hl', loc.color); }
     this.areas.appendChild(g);
     return g;
   }
@@ -124,6 +124,9 @@ export class MarkerLayer {
       const onScreen = sx > -pad && sy > -pad && sx < vp.vw + pad && sy < vp.vh + pad;
       const [lo, hi] = loc.zoom || typeOf(loc).zoom || [0, Infinity];
       const inRange = z >= lo && z <= (hi ?? Infinity);
+      // In the 3D view a place behind a ridge fades out until it comes round.
+      const hidden = vp.occluded ? vp.occluded(loc.at[0], loc.at[1]) : false;
+      if (hidden !== item.occluded) { el.classList.toggle('is-occluded', hidden); item.occluded = hidden; }
       const shown = inRange || this.forced.has(loc.id);
 
       if (shown !== item.shown) {

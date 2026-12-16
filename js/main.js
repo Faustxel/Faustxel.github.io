@@ -9,6 +9,7 @@ import { Viewport } from './viewport.js';
 import { MarkerLayer, escapeHTML } from './markers.js';
 import { Folio } from './folio.js';
 import { typeOf, glyphSVG } from './types.js';
+import { pickTerritory, territoryInfo, isTerritory } from './territories.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -28,6 +29,9 @@ const els = {
   helm: $('helm'),
   hint: $('hint'),
   toast: $('toast'),
+  tip: $('territory-tip'),
+  modeBtn: document.querySelector('[data-action="mode"]'),
+  compass: document.querySelector('[data-action="north"] svg'),
 };
 
 const store = new AtlasStore();
@@ -35,6 +39,9 @@ const state = { mapId: null, selected: null };
 let markers;
 let folio;
 let editor = null;
+let world3d = null;      // the 3D atlas, loaded on first use
+let worldLoading = null;
+const is3D = () => !!world3d?.active;
 
 const viewport = new Viewport(els.stage, els.world, {
   onChange: () => markers && markers.update(),
@@ -61,6 +68,8 @@ async function showMap(mapId) {
   document.documentElement.style.setProperty('--sea', map.background || '');
   requestAnimationFrame(() => els.stage.classList.remove('is-swapping'));
   renderTrail();
+  // The relief model is of the world map; sub-maps stay illustrated.
+  els.modeBtn.hidden = mapId !== store.atlas.rootMap || !canRaise;
 }
 
 /* ---------- selection ---------- */
@@ -73,10 +82,14 @@ async function select(id, { fly = true, history = true } = {}) {
   // A place whose own map is open stays there; anything else goes to its map.
   const insideOwnMap = loc.submap && loc.submap === state.mapId;
   const mapId = store.mapOf(loc);
-  if (!insideOwnMap && mapId !== state.mapId) await showMap(mapId);
+  if (!insideOwnMap && mapId !== state.mapId) {
+    if (is3D()) await leave3D();
+    await showMap(mapId);
+  }
   if (insideOwnMap) fly = false;
 
   markers.select(loc.id);
+  world3d?.setSelected(isTerritory(loc) ? loc.id : null);
   folio.show(loc);
   updateInsets();
   renderTrail();
@@ -88,6 +101,7 @@ async function select(id, { fly = true, history = true } = {}) {
 function deselect() {
   state.selected = null;
   markers.select(null);
+  world3d?.setSelected(null);
   folio.hide();
   updateInsets();
   renderTrail();
@@ -108,20 +122,27 @@ function flyToLocation(loc) {
     const s = Math.min(freeW / (extent[0] || 1), freeH / (extent[1] || 1)) * 0.72;
     z = s / fit;
   } else if (type.marker === 'label') {
-    z = Math.max(viewport.zoom, lo + 0.2, 1.2);
+    z = Math.max(currentZoom(), lo + 0.2, 1.2);
   } else {
-    z = Math.max(viewport.zoom, lo * 1.25, 1.8);
+    z = Math.max(currentZoom(), lo * 1.25, 1.8);
   }
   z = Math.min(z, Number.isFinite(hi) ? hi * 0.95 : z);
-  viewport.flyTo(at[0], at[1], z * fit);
+  if (is3D() || world3d?.busy) world3d.focus(at, z);
+  else viewport.flyTo(at[0], at[1], z * fit);
+}
+
+/** Zoom in the 2D sense (1 = whole map fits), whichever view is showing. */
+function currentZoom() {
+  return is3D() ? world3d.adapter.zoom : viewport.zoom;
 }
 
 function updateInsets() {
-  if (!folio.isOpen) { viewport.setInsets({ right: 0, bottom: 0 }); return; }
-  // offset* ignores the slide-in transform, so this is right mid-animation too.
   const f = els.folio;
-  if (window.innerWidth <= 720) viewport.setInsets({ right: 0, bottom: window.innerHeight - f.offsetTop });
+  // offset* ignores the slide-in transform, so this is right mid-animation too.
+  if (!folio.isOpen) viewport.setInsets({ right: 0, bottom: 0 });
+  else if (window.innerWidth <= 720) viewport.setInsets({ right: 0, bottom: window.innerHeight - f.offsetTop });
   else viewport.setInsets({ right: window.innerWidth - f.offsetLeft, bottom: 0 });
+  world3d?.setInsets(viewport.insets);
 }
 
 async function openSubmap(ownerId) {
@@ -168,6 +189,7 @@ els.trail.addEventListener('click', (e) => {
 
 els.title.addEventListener('click', async () => {
   deselect();
+  if (is3D()) { world3d.overview(); return; }
   if (state.mapId !== store.atlas.rootMap) await showMap(store.atlas.rootMap);
   viewport.reset();
 });
@@ -233,10 +255,22 @@ els.helm.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
-  if (a === 'zoom-in') viewport.zoomBy(1.6);
-  else if (a === 'zoom-out') viewport.zoomBy(1 / 1.6);
-  else if (a === 'reset') viewport.reset();
+  if (a === 'mode') toggle3D();
+  else if (a === 'zoom-in') nav.zoomBy(1.6);
+  else if (a === 'zoom-out') nav.zoomBy(1 / 1.6);
+  else if (a === 'reset') nav.reset();
+  else if (a === 'rotate-left') world3d?.rotateBy(Math.PI / 6);
+  else if (a === 'rotate-right') world3d?.rotateBy(-Math.PI / 6);
+  else if (a === 'north') world3d?.northUp();
 });
+els.modeBtn.addEventListener('pointerenter', () => loadWorld().then((w) => w.prepare()).catch(() => {}));
+
+/** Navigation commands go to whichever view is showing. */
+const nav = {
+  zoomBy: (f) => (is3D() ? world3d.zoomBy(f) : viewport.zoomBy(f)),
+  reset: () => (is3D() ? world3d.overview() : viewport.reset()),
+  panBy: (dx, dy) => (is3D() ? world3d.panBy(dx, dy) : viewport.panBy(dx, dy)),
+};
 
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest('input, textarea, select, [contenteditable]');
@@ -245,27 +279,142 @@ document.addEventListener('keydown', (e) => {
   switch (e.key) {
     case '/': e.preventDefault(); els.seekInput.focus(); break;
     case 'Escape': if (folio.isOpen) deselect(); break;
-    case '+': case '=': viewport.zoomBy(1.6); break;
-    case '-': case '_': viewport.zoomBy(1 / 1.6); break;
-    case '0': viewport.reset(); break;
-    case 'ArrowLeft': e.preventDefault(); viewport.panBy(step, 0); break;
-    case 'ArrowRight': e.preventDefault(); viewport.panBy(-step, 0); break;
-    case 'ArrowUp': e.preventDefault(); viewport.panBy(0, step); break;
-    case 'ArrowDown': e.preventDefault(); viewport.panBy(0, -step); break;
+    case '+': case '=': nav.zoomBy(1.6); break;
+    case '-': case '_': nav.zoomBy(1 / 1.6); break;
+    case '0': nav.reset(); break;
+    case 'ArrowLeft': e.preventDefault(); nav.panBy(step, 0); break;
+    case 'ArrowRight': e.preventDefault(); nav.panBy(-step, 0); break;
+    case 'ArrowUp': e.preventDefault(); nav.panBy(0, step); break;
+    case 'ArrowDown': e.preventDefault(); nav.panBy(0, -step); break;
+    case 'q': case 'Q': if (!is3D()) return; world3d.rotateBy(0.25); break;
+    case 'e': case 'E': if (!is3D()) return; world3d.rotateBy(-0.25); break;
+    case 'r': case 'R': if (!is3D()) return; world3d.tiltBy(0.12); break;
+    case 'f': case 'F': if (!is3D()) return; world3d.tiltBy(-0.12); break;
+    case 'n': case 'N': if (!is3D()) return; world3d.northUp(); break;
     default: return;
   }
   dismissHint();
 });
 
-// A plain click on open map closes the folio (but not the first half of a double-click).
+// A plain click opens the territory under it, or closes the folio on open
+// ground – but never acts on the first half of a double-click.
 let clickTimer = 0;
 els.stage.addEventListener('click', (e) => {
-  if (e.target.closest('.mk') || editor?.active) return;
+  if (e.target.closest('.mk') || (editor?.active && !is3D()) || world3d?.busy) return;
   clearTimeout(clickTimer);
   if (e.detail > 1) return;
-  clickTimer = setTimeout(() => { if (folio.isOpen) deselect(); }, 260);
+  const id = territoryAt(e.clientX, e.clientY);
+  clickTimer = setTimeout(() => {
+    if (id && id !== state.selected) select(id);
+    else if (folio.isOpen) deselect();
+  }, 260);
 });
 els.stage.addEventListener('dblclick', () => clearTimeout(clickTimer));
+
+/* ---------- territories: one hover state for both views ---------- */
+
+let hoverTerritory = null;
+let hoverFrame = 0;
+let lastPointer = null;
+
+function territoryAt(clientX, clientY) {
+  if (!state.mapId) return null;
+  let p;
+  if (is3D()) p = world3d.pick(clientX, clientY);
+  else if (world3d?.busy) p = null;
+  else p = viewport.screenToWorld(clientX, clientY);
+  if (!p) return null;
+  return pickTerritory(store, state.mapId, p[0], p[1], state.selected)?.id || null;
+}
+
+function setTerritoryHover(id, overMarker = false) {
+  if (id !== hoverTerritory) {
+    hoverTerritory = id;
+    if (!overMarker) markers.setHover(id);
+    world3d?.setHover(id);
+  }
+  const loc = id && store.get(id);
+  if (!loc || !lastPointer) {
+    els.tip.classList.remove('is-on');
+    return;
+  }
+  const info = territoryInfo(loc);
+  const html = `<strong>${escapeHTML(info.name)}</strong><span>${escapeHTML(info.kind)}${info.faction ? ` · ${escapeHTML(info.faction)}` : ''}</span>`;
+  if (els.tip.dataset.for !== id) { els.tip.innerHTML = html; els.tip.dataset.for = id; }
+  els.tip.style.transform = `translate(${Math.round(lastPointer.x + 16)}px, ${Math.round(lastPointer.y + 18)}px)`;
+  els.tip.classList.add('is-on');
+}
+
+els.stage.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  lastPointer = { x: e.clientX, y: e.clientY, target: e.target };
+  if (hoverFrame) return;
+  hoverFrame = requestAnimationFrame(() => {
+    hoverFrame = 0;
+    const p = lastPointer;
+    if (!p) return;
+    if (els.stage.classList.contains('is-dragging') || world3d?.busy || world3d?.dragging) return setTerritoryHover(null, true);
+    if (p.target.closest?.('.mk')) { hoverTerritory = null; world3d?.setHover(null); els.tip.classList.remove('is-on'); return; }
+    setTerritoryHover(territoryAt(p.x, p.y));
+  });
+});
+els.stage.addEventListener('pointerleave', () => { lastPointer = null; setTerritoryHover(null); });
+
+/* ---------- the 3D atlas ---------- */
+
+const canRaise = 'Worker' in window && !!document.createElement('canvas').getContext('webgl2');
+
+function loadWorld() {
+  if (!worldLoading) {
+    worldLoading = import('./world3d/world3d.js').then(({ World3D }) => {
+      const root = store.map(store.atlas.rootMap);
+      const image = new Image();
+      image.src = root.image;
+      world3d = new World3D({
+        store, stage: els.stage, markersLayer: els.markers, mapId: store.atlas.rootMap,
+        image, viewport2d: viewport, markers,
+      });
+      world3d.onUserMove = dismissHint;
+      world3d.onFrame = () => { els.compass.style.transform = `rotate(${world3d.heading}rad)`; };
+      return world3d;
+    });
+    worldLoading.catch((err) => { console.error('[atlas] 3D view unavailable:', err); worldLoading = null; });
+  }
+  return worldLoading;
+}
+
+function setModeLabel(mode) {
+  const b = els.modeBtn;
+  b.classList.toggle('is-busy', mode === 'busy');
+  b.querySelector('.helm__label').textContent = mode === '3d' ? 'Lay it flat' : mode === 'busy' ? (is3D() ? 'Folding…' : 'Raising…') : 'Raise the land';
+  b.setAttribute('aria-pressed', mode === '3d' ? 'true' : 'false');
+}
+
+async function toggle3D() {
+  if (world3d?.busy) return;
+  if (is3D()) return leave3D();
+  if (state.mapId !== store.atlas.rootMap) return;
+  setModeLabel('busy');
+  try {
+    const w = await loadWorld();
+    setTerritoryHover(null);
+    await w.enter();
+    setModeLabel('3d');
+    dismissHint();
+  } catch (err) {
+    console.error(err);
+    setModeLabel('2d');
+    toast('The land could not be raised on this device.');
+  }
+}
+
+async function leave3D() {
+  if (!world3d || !world3d.active) return;
+  setModeLabel('busy');
+  setTerritoryHover(null);
+  await world3d.exit();
+  setModeLabel('2d');
+}
 
 /* ---------- hint & toast ---------- */
 
@@ -356,6 +505,21 @@ async function boot() {
         renderTrail();
       },
     });
+  }
+
+  if (!canRaise) els.modeBtn.hidden = true;
+  else {
+    // Prepare the relief quietly once the page has settled, on roomy screens.
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    const saveData = navigator.connection && navigator.connection.saveData;
+    if (window.innerWidth > 900 && !saveData) {
+      idle(() => loadWorld().then((w) => w.prepare()).catch(() => {}), { timeout: 4000 });
+    }
+  }
+
+  // ?debug exposes the moving parts in the console (and to automated checks).
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.atlasDebug = { store, viewport, markers, state, get world3d() { return world3d; } };
   }
 
   const startId = decodeURIComponent(location.hash.slice(1));

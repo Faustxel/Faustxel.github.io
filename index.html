@@ -46,6 +46,21 @@
 
     <!-- Zoom controls -->
     <div class="helm" id="helm">
+      <button type="button" class="helm__mode" data-action="mode" aria-pressed="false" title="Turn the map into a sculpted model of the world">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5 9 8l3.5 5.5L15 10l6.5 8.5z"/><path d="M2 21h20"/></svg>
+        <span class="helm__label">Raise the land</span>
+      </button>
+      <div class="helm__orbit">
+        <button type="button" data-action="rotate-left" aria-label="Turn left" title="Turn left (Q)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.5H3.5V8"/><path d="M3.8 7.6A6.5 6.5 0 1 1 4 13"/></svg>
+        </button>
+        <button type="button" data-action="north" aria-label="Face north" title="Face north (N)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="needle" d="M10 2.5 13 10h-6z"/><path d="M7 10l3 7.5 3-7.5"/></svg>
+        </button>
+        <button type="button" data-action="rotate-right" aria-label="Turn right" title="Turn right (E)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4.5h3.5V8"/><path d="M16.2 7.6A6.5 6.5 0 1 0 16 13"/></svg>
+        </button>
+      </div>
       <button type="button" data-action="zoom-in" aria-label="Zoom in" title="Zoom in (+)">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
       </button>
@@ -57,6 +72,7 @@
       </button>
     </div>
 
+    <div class="territory-tip" id="territory-tip" role="tooltip" aria-hidden="true"></div>
     <p class="hint" id="hint">Drag to wander &middot; Scroll to zoom &middot; Click a place to read of it</p>
     <div class="toast" id="toast" role="status" hidden></div>
   </main>
