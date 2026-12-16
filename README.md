@@ -179,6 +179,7 @@ The model follows the place's `type`; set `model` to choose another:
 | `ruins` | Broken walls and fallen columns around a way down | `ruins`, `dungeon` |
 | `library` | A columned hall under a dome | |
 | `tower` | A slender monument | `landmark` |
+| `none` | No model: just the marker (e.g. a castle that is already part of its city's model) | |
 
 The 3D view needs WebGL 2. Where it is missing the button doesn't appear and the 2D atlas works as before. The view lowers its own resolution on slow devices. Sub-maps (a city's own map, say) are 2D only: opening one lays the world flat first.
 
