@@ -91,8 +91,8 @@
       ]
     },
     {
-      "id": "dravara-hope",
-      "name": "Dravara Hope",
+      "id": "dravara-hole",
+      "name": "Dravara Hole",
       "type": "city",
       "parent": "dravara",
       "at": [
@@ -172,14 +172,14 @@
       "id": "carthage",
       "name": "Carthage",
       "type": "city",
-      "parent": "herakos",
+      "parent": "herakos-capital",
       "model": "port",
       "typeLabel": "Port city",
-      "summary": "Port city on a wide channel that leads straight into the ocean; where the Gellum sets sail.",
+      "summary": "Port quarter of the Herakos capital, on the great lake whose wide channel leads straight into the ocean; where the Gellum sets sail.",
       "description": "Every year, around the 15th of December, the Gellum's 55 contestants set out from here by ship for the five islands. It is home to the Domus Ardoris, the largest academy in Herakos. A small town lies about two days' travel away.",
       "at": [
-        645,
-        900
+        872,
+        905
       ]
     },
     {
@@ -192,8 +192,8 @@
       "summary": "The largest academy in Herakos, a gigantic campus in Carthage.",
       "description": "It is about half the size of the Morpethos Central Academy, yet still massive. Yael lives on its campus, though he takes no classes there.",
       "at": [
-        612,
-        868
+        915,
+        935
       ],
       "modelScale": 0.55
     },
