@@ -9,6 +9,7 @@ import { Viewport } from './viewport.js';
 import { MarkerLayer, escapeHTML } from './markers.js';
 import { Folio } from './folio.js';
 import { Archive } from './archive.js';
+import { Eras } from './eras.js';
 import { typeOf, glyphSVG } from './types.js';
 import { pickTerritory, territoryInfo, isTerritory } from './territories.js';
 
@@ -33,6 +34,8 @@ const els = {
   tip: $('territory-tip'),
   modeBtn: document.querySelector('[data-action="mode"]'),
   archive: $('archive'),
+  era: $('era'),
+  atlas: $('atlas'),
   archiveBtn: $('archive-btn'),
   compass: document.querySelector('[data-action="north"] svg'),
 };
@@ -42,6 +45,7 @@ const state = { mapId: null, selected: null };
 let markers;
 let folio;
 let archive;
+let eras = null;        // the ages of the world, if data/eras.json is there
 let editor = null;
 let world3d = null;      // the 3D atlas, loaded on first use
 let worldLoading = null;
@@ -83,6 +87,11 @@ async function showMap(mapId) {
 async function select(id, { fly = true, history = true } = {}) {
   const loc = store.get(id);
   if (!loc) { toast(`No place called “${id}” is recorded.`); return; }
+  // A place that does not stand in the era being shown brings the map back to the present.
+  if (eras && Array.isArray(loc.at) && !store.inEra(loc)) {
+    eras.goTo('present');
+    toast(`${loc.name || loc.id} is not known in that age, so the map has returned to the present.`);
+  }
   state.selected = loc.id;
 
   // A place whose own map is open stays there; anything else goes to its map.
@@ -286,6 +295,8 @@ document.addEventListener('keydown', (e) => {
   const step = 120;
   switch (e.key) {
     case '/': e.preventDefault(); els.seekInput.focus(); break;
+    case '[': if (eras) eras.step(-1); break;
+    case ']': if (eras) eras.step(1); break;
     case 'l': case 'L': archive.isOpen ? archive.close() : archive.open(state.selected); break;
     case 'Escape': if (folio.isOpen) deselect(); break;
     case '+': case '=': nav.zoomBy(1.6); break;
@@ -498,6 +509,52 @@ async function autoView(to) {
   }
 }
 
+/* ---------- eras ---------- */
+
+/** Show the map as it stood in an era: its places, borders, models and notes. */
+function applyEra(era) {
+  store.setEra(era);
+  els.atlas.dataset.era = era.tone || 'present';
+  const sel = state.selected && store.get(state.selected);
+  if (sel && Array.isArray(sel.at) && !store.inEra(sel)) deselect();
+  if (state.mapId) {
+    markers.render(state.mapId);
+    if (state.selected) markers.select(state.selected);
+  }
+  store.emit();       // the 3D borders and models, and the archive, follow
+  folio.refresh();
+  dismissHint();
+  if (!state.selected) frameEra(era);
+}
+
+/** In an era of only a few known places, bring them all into view. */
+function frameEra(era) {
+  if (!Array.isArray(era.places) || !state.mapId) return;
+  const here = store.onMap(state.mapId);
+  if (!here.length) return;
+  if (here.length === 1) { flyToLocation(here[0]); return; }
+  const pts = here.flatMap((l) => (Array.isArray(l.area) ? l.area : [l.at]));
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  flyToLocation({ at: [(x0 + x1) / 2, (y0 + y1) / 2], area: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], type: 'region' });
+}
+
+async function loadEras() {
+  try {
+    const res = await fetch('data/eras.json', { cache: 'no-cache' });
+    if (!res.ok) return;
+    const list = (await res.json()).eras || [];
+    if (!list.length) return;
+    eras = new Eras({ root: els.era, list, onChange: applyEra });
+    store.setEra(eras.era);
+    els.atlas.dataset.era = eras.era.tone || 'present';
+    els.era.hidden = false;
+  } catch (err) {
+    console.warn('[atlas] No eras:', err);
+  }
+}
+
 /* ---------- hint & toast ---------- */
 
 let hintGone = false;
@@ -546,6 +603,7 @@ async function boot() {
     els.hint.classList.add('is-error');
     return;
   }
+  await loadEras();
 
   const title = store.atlas.title || 'Atlas';
   document.title = title;
@@ -570,6 +628,7 @@ async function boot() {
     onCloseMap: (id) => closeSubmap(id),
     getMapId: () => state.mapId,
     extras: (loc) => (editor ? editor.folioTools(loc) : ''),
+    note: (loc) => (eras && !eras.isPresent ? store.eraNote(loc) : ''),
   });
 
   archive = new Archive({

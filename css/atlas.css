@@ -1473,3 +1473,158 @@ kbd {
   .archive__text { padding: 30px 22px 48px; }
   .archive__text .folio--site .folio__head, .archive__leaf.folio--site .folio__head { margin: -30px -22px 0; padding: 30px 22px 20px; }
 }
+
+/* ======================================================================
+   Eras
+   ====================================================================== */
+
+.era { position: relative; margin-top: 6px; }
+.era[hidden] { display: none; }
+.era__bar {
+  display: inline-flex;
+  align-items: stretch;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(31, 26, 20, .55);
+  box-shadow: 0 0 0 1px rgba(246, 236, 214, .3);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+.era__bar button {
+  border: 0;
+  background: none;
+  color: var(--parchment-hi);
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.era__bar button:hover:not(:disabled) { background: rgba(246, 236, 214, .14); }
+.era__bar button:focus-visible { outline: 1px solid var(--parchment-hi); outline-offset: -3px; }
+.era__step { width: 32px; font: 22px/1 var(--f-display); }
+.era__step:disabled { color: rgba(246, 236, 214, .3); cursor: default; }
+.era__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-left: 1px solid rgba(246, 236, 214, .2) !important;
+  border-right: 1px solid rgba(246, 236, 214, .2) !important;
+  font-family: var(--f-display);
+  font-size: 15px;
+  letter-spacing: .07em;
+  white-space: nowrap;
+}
+.era__name svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; flex: none; }
+.era:not([data-tone="present"]) .era__name { color: #f3d9a4; }
+
+.era__card {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 8;
+  width: min(380px, calc(100vw - 28px));
+  padding: 14px 16px 16px;
+  background-color: var(--parchment);
+  background-image: var(--paper);
+  color: var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(43, 33, 24, .2), inset 0 0 40px rgba(120, 85, 40, .18), 0 14px 40px rgba(12, 20, 24, .45);
+  opacity: 0;
+  translate: 0 -4px;
+  transition: opacity .2s ease, translate .2s var(--ease);
+}
+.era__card[hidden] { display: none; }
+.era__card.is-open { opacity: 1; translate: 0 0; }
+
+.era__line { list-style: none; margin: 0 0 12px; padding: 0; position: relative; }
+.era__line::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: 12px;
+  border-left: 1px dotted rgba(43, 33, 24, .35);
+}
+.era__line button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+  width: 100%;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.era__line button:hover { background: rgba(43, 33, 24, .06); }
+.era__dot {
+  grid-row: span 2;
+  align-self: center;
+  justify-self: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--parchment);
+  border: 1.5px solid rgba(43, 33, 24, .5);
+}
+.era__line .is-past .era__dot { background: rgba(43, 33, 24, .45); }
+.era__line .is-current .era__dot { width: 13px; height: 13px; background: var(--rubric); border-color: var(--rubric); box-shadow: 0 0 0 3px rgba(140, 47, 30, .18); }
+.era__item-name { font: 16px/1.2 var(--f-body); }
+.era__line .is-current .era__item-name { color: var(--rubric); font-weight: 600; }
+.era__item-when { font: italic 12.5px/1.3 var(--f-letter); color: var(--ink-faint); }
+
+.era__story { border-top: 1px solid rgba(43, 33, 24, .15); padding-top: 10px; }
+.era__when { margin: 0; font: italic 13px var(--f-letter); color: var(--ink-faint); }
+.era__title { margin: 2px 0 6px; font: 400 21px/1.15 var(--f-display); letter-spacing: .06em; color: var(--ink); }
+.era__summary { margin: 0; font: 15.5px/1.45 var(--f-body); }
+.era__count { margin: 8px 0 0; font: italic 13px var(--f-letter); color: var(--ink-soft); }
+.era__home {
+  margin-top: 12px;
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rubric);
+  color: var(--parchment-hi);
+  font: 14px var(--f-display);
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.era__home:hover { background: #a33a26; }
+
+/* The map ages with the era shown */
+.world__image, .relief { transition: filter .8s ease; }
+[data-era="recent"] .world__image, [data-era="recent"] .relief { filter: sepia(.12) saturate(.95); }
+[data-era="past"] .world__image, [data-era="past"] .relief { filter: sepia(.45) saturate(.75) brightness(.97); }
+[data-era="ancient"] .world__image, [data-era="ancient"] .relief { filter: sepia(.7) saturate(.55) brightness(.93) contrast(.95); }
+
+/* A land in rebellion */
+.area.is-rebellion .area__edge { stroke: #a3261a; stroke-dasharray: 2 5; opacity: .9; stroke-width: 2.4; }
+.area.is-rebellion .area__fill { fill: rgba(163, 38, 26, .14); }
+.mk.is-rebellion .mk__label { color: #8a1f14; }
+
+/* "In this era" in the panel */
+.folio__era {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--gilt);
+  background: rgba(169, 129, 63, .1);
+  font: italic 15.5px/1.45 var(--f-body);
+  color: var(--ink);
+}
+.folio__era p { margin: 0; }
+.folio__era .folio__era-label {
+  margin-bottom: 3px;
+  font: normal 11px/1.2 var(--f-display);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gilt);
+}
+
+@media (max-width: 720px) {
+  .era__name { font-size: 13.5px; padding: 0 9px; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
+  .era__bar { height: 32px; }
+}

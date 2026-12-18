@@ -15,6 +15,7 @@ export class AtlasStore {
     this.byId = new Map();
     this.children = new Map(); // parentId|null -> [loc]
     this.listeners = new Set();
+    this.era = null;
   }
 
   async load(configUrl = 'data/atlas.json') {
@@ -127,10 +128,29 @@ export class AtlasStore {
     return this.atlas.rootMap;
   }
 
-  /** Locations with a position on a given map. */
+  /** Locations with a position on a given map, as they stand in the chosen era. */
   onMap(mapId) {
-    return this.all().filter((l) => Array.isArray(l.at) && this.mapOf(l) === mapId);
+    return this.all().filter((l) => Array.isArray(l.at) && this.mapOf(l) === mapId && this.inEra(l));
   }
+
+  /* ---------- eras ---------- */
+
+  /**
+   * The era the map is showing (see data/eras.json and js/eras.js). An era
+   * lists the places that stand in it, or "all"; with no era, everything does.
+   */
+  setEra(era) { this.era = era || null; }
+
+  inEra(loc) {
+    const places = this.era?.places;
+    return !places || places === 'all' || places.includes(loc.id);
+  }
+
+  /** What the era says of a place, if anything. */
+  eraNote(loc) { return this.era?.notes?.[loc.id] || ''; }
+
+  /** A place's condition in the era, such as "rebellion". */
+  eraStatus(loc) { return this.era?.status?.[loc.id] || ''; }
 
   /** The location whose sub-map this is, if any. */
   ownerOfMap(mapId) {

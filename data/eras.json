@@ -1,0 +1,76 @@
+{
+  "eras": [
+    {
+      "id": "lumirion",
+      "name": "The Age of Lumirion",
+      "when": "About 1,500 years ago",
+      "tone": "ancient",
+      "summary": "Before even Alexandria, Lumirion is a living country, dug eight or more floors deep into the eastern mountains, from before fire was known. A dragon dwells in the range. Nothing else on the map is known to stand yet.",
+      "places": ["lumirion"],
+      "notes": {
+        "lumirion": "Lumirion is a living country beneath the mountains, not yet ruins."
+      }
+    },
+    {
+      "id": "alexandria",
+      "name": "Alexandria",
+      "when": "Before the fall",
+      "tone": "ancient",
+      "summary": "The first great civilisation the campaign remembers. Its Chief Advisor, the first Genius, builds the Library of Alexandria to keep all knowledge safe and go on building on it. Where Alexandria itself stood is not known.",
+      "places": ["library-of-alexandria"],
+      "notes": {
+        "library-of-alexandria": "The library is in its creator's hands, serving the purpose it was built for."
+      }
+    },
+    {
+      "id": "rujiper",
+      "name": "Rujiper",
+      "when": "After Alexandria burned",
+      "tone": "ancient",
+      "summary": "Alexandria is torched, and its library lives on only as legend. From its fall comes Rujiper, the land the modern countries will one day split from. Rujiper's borders, and how long it lasted, are not known.",
+      "places": ["library-of-alexandria"],
+      "notes": {
+        "library-of-alexandria": "The library is lost, remembered only as a legend."
+      }
+    },
+    {
+      "id": "august",
+      "name": "King August's Morpethos",
+      "when": "Before King Valen",
+      "tone": "past",
+      "summary": "Morpethos is ruled by King August Aldren. Tensions rise as the council puts to a public vote the title of the first Akríos Kindos. Then rebellion seizes Cavora, and the king sends his full forces out of the capital; his knights are bested and lose Cavora and Dravara. The capital's streets burn.",
+      "places": ["morpethus", "morpethos-capital", "royal-castle", "dravara", "cavora", "library-of-alexandria"],
+      "status": { "dravara": "rebellion", "cavora": "rebellion" },
+      "notes": {
+        "morpethus": "Morpethos is ruled by King August Aldren, and is losing its west and its heart to rebellion.",
+        "morpethos-capital": "The streets are full yet silent, newspapers blowing through them. Then come fires, riots, and crowds charging the castle gates.",
+        "royal-castle": "King August sends his full forces out from here to hold the nation together.",
+        "dravara": "Dravara is lost: the knights of Morpethos are bested here by rebellion.",
+        "cavora": "Cavora is seized by rebellion. \"Rebellion seizes Cavora!\" runs the headline.",
+        "library-of-alexandria": "The library is still a legend, its doors unopened."
+      }
+    },
+    {
+      "id": "academy",
+      "name": "The Academy Years",
+      "when": "Autumn 2024 to summer 2025, in play",
+      "tone": "recent",
+      "summary": "King Valen rules Morpethos. A new year enters the Central Academy and is weeded out by its selection. Dravara burns, the pit is found, and Herakos hosts its colosseum; Carthage sends out the Gellum, and the Library of Alexandria is opened. Then the skull descends on the colosseum.",
+      "places": "all",
+      "notes": {
+        "morpethos-capital": "The capital is whole, before the night of the skull.",
+        "royal-castle": "The castle stands unbroken, its walls whole.",
+        "herakos-colosseum": "The tournament is under way, until Match 11.",
+        "library-of-alexandria": "The library has just been opened, and its trials are being fought floor by floor."
+      }
+    },
+    {
+      "id": "present",
+      "name": "After the Skull",
+      "when": "From August 2025, in play",
+      "tone": "present",
+      "summary": "The skull has struck the Herakos colosseum and the Morpethian capital. Isolde has declared war for the Hands of God, the capital lies broken under snow, and the Library of Alexandria has a new keeper.",
+      "places": "all"
+    }
+  ]
+}

@@ -95,6 +95,9 @@ export class MarkerLayer {
     for (const loc of list) {
       const item = { loc, el: this.buildMarker(loc), area: null, size: null, near: [] };
       if (Array.isArray(loc.area) && loc.area.length >= 3) item.area = this.buildArea(loc);
+      // Its condition in the era being shown, e.g. a region in rebellion.
+      const status = this.store.eraStatus?.(loc);
+      if (status) { item.el.classList.add(`is-${status}`); item.area?.classList.add(`is-${status}`); }
       this.layer.appendChild(item.el);
       this.items.set(loc.id, item);
     }
@@ -216,6 +219,9 @@ export class MarkerLayer {
     let v = 1;
     if (lo > 0) v *= smooth(Math.log(lo) - 0.28, Math.log(lo), lz);
     if (Number.isFinite(hi)) v *= 1 - smooth(Math.log(hi), Math.log(hi) + 0.32, lz);
+    // An older era shows only the few places known in it, so all of them are named.
+    const era = this.store.era;
+    if (era && era.places !== 'all') v = Math.max(v, 1);
     if (loc.id === this.selectedId) {
       // A selected realm still steps aside when you go right down to street level.
       v = realm && Number.isFinite(hi) ? Math.max(v, 1 - smooth(Math.log(hi) + 0.4, Math.log(hi) + 0.9, lz)) : 1;
