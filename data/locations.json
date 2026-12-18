@@ -267,7 +267,7 @@
         },
         {
           "title": "The dragon",
-          "text": "A dragon lives, or lived, below. In human form it has slitted blue eyes and black hair to its waist and hates shedding its dragon shape. It owes a debt to the Aldren family, calls the woman \"that witch\" who makes \"projects\", and invited one of the party to seek it at Yggdrasil. Their fight broke the forest above into craters."
+          "text": "The dragon below was **the Youngest Son of Yggdrasil**. In human form he had slitted blue eyes and black hair to his waist, and he hated shedding his dragon shape. He owed a debt to the Aldren family, called the woman \"that witch\" who makes \"projects\", spoke of \"two different branches of divines\", and invited one of the party to seek power at [[yggdrasil|Yggdrasil]]. Their fight broke the forest above into craters, and he was killed in it."
         }
       ],
       "current": "The academy withdrew its students from the field because of this pit, while telling the public the cause was Herakos.",
@@ -280,8 +280,7 @@
       ],
       "unknown": [
         "How deep the hole goes, and who made it.",
-        "What the witch's \"projects\" are for.",
-        "Whether the dragon is still below."
+        "What the witch's \"projects\" are for."
       ]
     },
     {
@@ -484,12 +483,25 @@
       "sections": [
         {
           "title": "The master of the house",
-          "text": "When Yael's father enters, those present bow or kneel. He chose contestants for the Gellum, settles matters by duel, and carries Herakos' technology: a small rocky cube full of light that turns the world white when it lands. From a rift in the air he once drew a large metal cross with a thick wooden handle, a skull crowned with thorns fused to it."
+          "text": "When Yael's father enters, those present bow or kneel. He chose contestants for the Gellum, settles matters by duel, and carries Herakos' technology: a small rocky cube full of light that turns the world white when it lands. From a rift in the air he once drew a large metal cross with a thick wooden handle, a skull crowned with thorns fused to it. He traded a prisoner's mace, and the prisoner's freedom, for the party's work, and offered his rapier as a further reward."
         }
       ],
       "unknown": [
         "The father's name and rank.",
-        "Whether the cross he holds has anything to do with the skull."
+        "Whether the cross he holds is the skull that struck the capitals."
+      ]
+    },
+    {
+      "id": "desert-altar",
+      "name": "The Desert Altar",
+      "type": "temple",
+      "typeLabel": "Altar of awakening",
+      "parent": "herakos",
+      "summary": "Where children wake from the trial that gives them their fire.",
+      "description": "Children are brought to an altar in the Herakos desert to undergo their **trial**. When they wake, guards hand each one a paper to fill in: the name of their trial, of their **trait** and of their **first flame**, and whether their ability is **Physical**, **Emission** or **Conceptual**. The papers are sealed in envelopes and sent off by carriage, and the children are sent home in carriages of their own.",
+      "unknown": [
+        "Where in the desert the altar stands.",
+        "Who reads the papers, and why."
       ]
     },
     {
@@ -614,7 +626,72 @@
       "notes": "Placed at the Gellum Isles, where it was opened. Where it stands in the world is not recorded.",
       "at": [545, 1265],
       "zoom": [0, null],
-      "labelPriority": 1
+      "labelPriority": 1,
+      "sections": [
+        {
+          "title": "How the trials work",
+          "text": "The library is an autonomous machine that runs on the level of a mythical artifact. It scans the mind of everyone who enters, then builds a **trial** from its pool of knowledge: a recreation of an important place and its people. Where history misremembers someone, the recreation follows history, unless the library has that person's soul; it borrows the souls of the dead from the afterlife to stage them. Trials are arranged as floors and chapters, each with a chapter boss, toward the innermost ring. It is \"designed to be hard but passable\".\n\nAnyone who passes writes a book of their own, and each book written lets its author take one from the library."
+        },
+        {
+          "title": "Its keeper",
+          "text": "With its creator's control nearly gone and the floors holed by the party's passage, he handed the library on: his cane went to **Code**, and the library was permanently bound to its new head. The work is management: protecting it, repairing it through the control room, and processing any guests. It should run for a few hundred years without another power source, and its head lives far longer than most."
+        }
+      ],
+      "current": "Shattered, with holes through most floors, and in new hands.",
+      "unknown": [
+        "How many chapters the library holds, and what lies past the innermost ring.",
+        "Whether its creator is truly gone: \"I have a feeling that we may meet again soon.\""
+      ]
+    },
+    {
+      "id": "alexandria",
+      "name": "Alexandria",
+      "type": "ruins",
+      "typeLabel": "Fallen nation",
+      "summary": "The first great civilisation remembered. It burned.",
+      "description": "Alexandria's Chief Advisor, \"the first Genius\", built the [[library-of-alexandria|Library of Alexandria]] to keep all knowledge safe and go on building on it. Alexandria was torched, and its library lived on only as legend. From its fall came Rujiper, and from Rujiper the modern countries of [[morpethus|Morpethos]], [[herakos|Herakos]] and [[jovia|Jovia]].",
+      "unknown": [
+        "Where Alexandria stood.",
+        "Who torched it."
+      ]
+    },
+    {
+      "id": "thebes",
+      "name": "Thebes",
+      "type": "ruins",
+      "typeLabel": "Ancient kingdom",
+      "summary": "An old kingdom known only through the Library's recreations.",
+      "description": "One of the Library's trials was set in Thebes, at a time when **King Oberon** \"was recently appointed\". The master of one trial warned the party that, the way it works, \"there is a very high likelihood of you fighting Oberon.\"",
+      "unknown": [
+        "Where Thebes stood, and when.",
+        "How it relates to Alexandria."
+      ]
+    },
+    {
+      "id": "yggdrasil",
+      "name": "Yggdrasil",
+      "type": "landmark",
+      "typeLabel": "World-tree",
+      "summary": "A world-tree and its Garden, known through the Library and the dragon of the pit.",
+      "description": "Yggdrasil is vast: within its gates stand houses built for people \"but slightly taller than humans\", and at night its sky turns to a blue moon and stars while the tree's light pulses to a distant bell. Writings found there praise \"the unending halls of the Garden\", decorated with the cross, \"the symbol that angels use for the Tree of Life\", planted by a beloved Father.",
+      "sections": [
+        {
+          "title": "The fall of the districts",
+          "text": "A recreation in the Library showed Yggdrasil's districts falling to **Anthorin's army**, after someone \"stole the heart of the shell\". A letter written that night ends: \"Catherine, I promise to see you again.\""
+        },
+        {
+          "title": "Its children",
+          "text": "The dragon below [[dravara-hole|Dravara Hole]] was the Youngest Son of Yggdrasil. He told the party they were \"in a sense related to us\" and invited them to Yggdrasil to seek the power their cores could hold."
+        },
+        {
+          "title": "What it yields",
+          "text": "The **Ichor of Yggdrasil** restores catalyst and vigor; the fruit of the **Tree of Life** grants a talent."
+        }
+      ],
+      "unknown": [
+        "Whether Yggdrasil can still be reached, and where.",
+        "Who Anthorin was, and what \"the heart of the shell\" is."
+      ]
     },
     {
       "id": "gellum",
@@ -666,11 +743,15 @@
         {
           "title": "The harbour raid",
           "basis": "reading",
-          "text": "In a walled, guarded harbour where people breathe and walk normally underwater, a hundred-foot ship lay in a warehouse; it woke under the party's feet. The Watcher's darkness then devoured the buildings around it, boats and all. The atlas takes this to have been Atlantis."
+          "text": "In a walled, guarded harbour where people breathe and walk normally underwater, a hundred-foot ship lay in a warehouse; it woke under the party's feet, and the buildings around it were wrecked in the fight that followed, boats and all. The atlas takes this to have been Atlantis."
         },
         {
           "title": "The embassy",
           "text": "Its building would rank among the best of Morpethos for design. Inside are dozens of fish people and humans; it works more as a tourists' inn for humans than an embassy, giving supplies and housing."
+        },
+        {
+          "title": "Rokola",
+          "text": "To save resources the government is preparing to mass-produce **Rokola**, a military weapon that gives people \"linked to the sea\" unmatched strength and speed on it and cuts their reaction time to a tenth or less. A resistance plans to steal or destroy it."
         }
       ],
       "unknown": [
