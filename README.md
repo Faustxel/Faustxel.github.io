@@ -23,6 +23,8 @@ js/main.js            wiring: selection, trail, search, keyboard, deep links
 js/viewport.js        pan / zoom engine (drag, inertia, wheel, pinch, bounds, fly-to)
 js/markers.js         map markers, lettering and area outlines
 js/folio.js           the information panel
+js/eras.js            eras: step through the ages of the world
+js/fog.js             fog of war over lands no named place reaches (2D and 3D)
 js/archive.js         the lore archive: index of every place, full entries, go-there buttons
 js/types.js           location types: glyphs, zoom ranges, panel layout per category
 js/store.js           loads the data and answers hierarchy questions
@@ -202,6 +204,33 @@ The model follows the place's `type`; set `model` to choose another:
 
 The 3D view needs WebGL 2. Where it is missing the button doesn't appear and the 2D atlas works as before. The view lowers its own resolution on slow devices. Sub-maps (a city's own map, say) are 2D only: opening one lays the world flat first.
 
+## Eras
+
+Under the search in the top left, **‹ era ›** steps through the ages of the world (or press `[` and `]`). Click the era's name for a timeline of every era and the story of the chosen one. The map shows only what the lore places in that era: in the Age of Lumirion, only Lumirion stands, and in King August's Morpethos, Cavora and Dravara are marked as lost to rebellion. Older eras tint the map with age, 3D models of places that don't yet stand fold away, and an **In this era** note in the panel says what a place was then. In an era with only a few known places, the map frames them all. Opening a place that doesn't stand in the era being shown returns the map to the present.
+
+Eras are data, in `data/eras.json`, oldest first; the last is the present:
+
+```json
+{
+  "id": "august",
+  "name": "King August's Morpethos",
+  "when": "Before King Valen",
+  "tone": "past",
+  "summary": "What the world was like.",
+  "places": ["morpethus", "cavora"],
+  "status": { "cavora": "rebellion" },
+  "notes": { "cavora": "Seized by rebellion." }
+}
+```
+
+`places` is the list of places that stand in the era, or `"all"`. `tone` is `ancient`, `past`, `recent` or `present`, and sets how aged the map looks. `status` marks a place's condition (`rebellion` draws it in red). `notes` appear in the panel under *In this era*. Leave a place out of an era rather than guess: the older maps are meant to be sparse.
+
+## Fog of war
+
+Mist lies over every part of the world map that no named place reaches. A territory with an outline is clear across its whole area. Every other placed location clears a soft circle around itself, sized by its type: a realm with no outline clears a wide one, a city less, a village or a tavern only a little. The fog is drawn from the data, so placing a new location in `?edit` clears the land around it, and older eras, where fewer places are known, are mistier. In 3D the same mist is draped just above the ground and drifts slowly, with the peaks rising out of it. Press `G` to lift it or settle it again.
+
+To give one place a wider or narrower reach, add `"fogReach"` to it, in map pixels (`"fogReach": 200`). Sub-maps have no fog.
+
 ## The lore archive
 
 The **Archive** button at the top right (or `L`) opens every recorded place in one book. On the left is an index of all places, nested as they are on the map and filterable by name, alias, type or summary. On the right is the full entry for the chosen place, written by the same renderer as the side panel. Links inside an entry open that entry in the archive.
@@ -247,6 +276,8 @@ Nothing is saved anywhere until you download. The page warns you if you try to l
 | Arrow keys | Pan |
 | `/` | Search |
 | `L` or **Archive** (top right) | Open the lore archive |
+| `[` `]` or **‹ ›** (top left) | Step to an earlier or later era |
+| `G` | Lift or settle the fog of war |
 | `Esc` | Close the panel (or the **+n** list) |
 | **+n** on a marker | List the places close by whose names gave way, and pick one |
 | Atlas title | Back to the whole world map |

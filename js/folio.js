@@ -11,7 +11,7 @@ import { typeOf, categoryOf, glyphSVG, HOOK_KINDS } from './types.js';
 import { escapeHTML } from './markers.js';
 
 export class Folio {
-  constructor({ root, body, closeBtn, store, onNavigate, onClose, onOpenMap, onCloseMap, getMapId, extras }) {
+  constructor({ root, body, closeBtn, store, onNavigate, onClose, onOpenMap, onCloseMap, getMapId, extras, note }) {
     this.root = root;
     this.body = body;
     this.store = store;
@@ -21,6 +21,7 @@ export class Folio {
     this.onCloseMap = onCloseMap;
     this.getMapId = getMapId || (() => null);
     this.extras = extras || (() => '');
+    this.note = note || (() => '');
     this.current = null;
 
     closeBtn.addEventListener('click', () => this.onClose());
@@ -74,7 +75,9 @@ export class Folio {
   /** The leaf for a place. The lore archive asks for it without map controls or editor tools. */
   render(loc, { archive = false } = {}) {
     const cat = categoryOf(loc);
-    const parts = [this.header(loc), this.figure(loc), this.facts(loc, cat)];
+    const era = archive ? '' : this.note(loc);
+    const eraNote = era ? `<aside class="folio__era"><p class="folio__era-label">In this era</p><p>${inline(era, this.store)}</p></aside>` : '';
+    const parts = [this.header(loc) + eraNote, this.figure(loc), this.facts(loc, cat)];
     for (const key of cat.order) parts.push(this.section(key, loc, cat));
     if (!archive) parts.push(this.mapLink(loc));
     const filled = parts.slice(3).some(Boolean) || this.hasFacts(loc);
