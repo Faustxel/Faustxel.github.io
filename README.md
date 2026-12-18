@@ -24,6 +24,7 @@ js/viewport.js        pan / zoom engine (drag, inertia, wheel, pinch, bounds, fl
 js/markers.js         map markers, lettering and area outlines
 js/folio.js           the information panel
 js/eras.js            eras: step through the ages of the world
+js/fog.js             fog of war over lands no named place reaches (2D and 3D)
 js/archive.js         the lore archive: index of every place, full entries, go-there buttons
 js/types.js           location types: glyphs, zoom ranges, panel layout per category
 js/store.js           loads the data and answers hierarchy questions
@@ -224,6 +225,12 @@ Eras are data, in `data/eras.json`, oldest first; the last is the present:
 
 `places` is the list of places that stand in the era, or `"all"`. `tone` is `ancient`, `past`, `recent` or `present`, and sets how aged the map looks. `status` marks a place's condition (`rebellion` draws it in red). `notes` appear in the panel under *In this era*. Leave a place out of an era rather than guess: the older maps are meant to be sparse.
 
+## Fog of war
+
+Mist lies over every part of the world map that no named place reaches. A territory with an outline is clear across its whole area. Every other placed location clears a soft circle around itself, sized by its type: a realm with no outline clears a wide one, a city less, a village or a tavern only a little. The fog is drawn from the data, so placing a new location in `?edit` clears the land around it, and older eras, where fewer places are known, are mistier. In 3D the same mist is draped just above the ground and drifts slowly, with the peaks rising out of it. Press `G` to lift it or settle it again.
+
+To give one place a wider or narrower reach, add `"fogReach"` to it, in map pixels (`"fogReach": 200`). Sub-maps have no fog.
+
 ## The lore archive
 
 The **Archive** button at the top right (or `L`) opens every recorded place in one book. On the left is an index of all places, nested as they are on the map and filterable by name, alias, type or summary. On the right is the full entry for the chosen place, written by the same renderer as the side panel. Links inside an entry open that entry in the archive.
@@ -270,6 +277,7 @@ Nothing is saved anywhere until you download. The page warns you if you try to l
 | `/` | Search |
 | `L` or **Archive** (top right) | Open the lore archive |
 | `[` `]` or **‹ ›** (top left) | Step to an earlier or later era |
+| `G` | Lift or settle the fog of war |
 | `Esc` | Close the panel (or the **+n** list) |
 | **+n** on a marker | List the places close by whose names gave way, and pick one |
 | Atlas title | Back to the whole world map |

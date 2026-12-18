@@ -14,6 +14,7 @@
 import * as THREE from '../vendor/three.js';
 import { buildTerrainData } from './terrain-data.js';
 import { Relief } from './relief.js';
+import { FogSheet } from './fog-sheet.js';
 import { Forest } from './forest.js';
 import { Landmarks } from './landmarks.js';
 import { TerritoryOverlay } from './territory-overlay.js';
@@ -38,8 +39,9 @@ export function supports3D() {
 }
 
 export class World3D {
-  constructor({ store, stage, markersLayer, mapId, image, viewport2d, markers }) {
+  constructor({ store, stage, markersLayer, mapId, image, viewport2d, markers, fog = null }) {
     this.store = store;
+    this.fog = fog;
     this.stage = stage;
     this.markersLayer = markersLayer;
     this.mapId = mapId;
@@ -102,6 +104,13 @@ export class World3D {
     this.forest = new Forest(data);
     this.landmarks = new Landmarks({ store: this.store, mapId: this.mapId, data, forest: this.forest });
     this.scene.add(this.relief.group, this.forest.group, this.landmarks.group);
+    if (this.fog) {
+      // The fog of war: the 2D fog canvas, draped over the model.
+      this.fogSheet = new FogSheet({ canvas: this.fog.canvas, uniforms: this.relief.uniforms, mapW: data.mapW, mapH: data.mapH });
+      this.fogSheet.refresh(this.fog.enabled);
+      this.scene.add(this.fogSheet.mesh);
+      this.fog.on(() => { this.fogSheet.refresh(this.fog.enabled); if (this.active) this.kick(); });
+    }
 
     const sun = this.relief.sun;
     const light = new THREE.DirectionalLight(0xfff0dc, 2.4);

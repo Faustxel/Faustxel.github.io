@@ -10,6 +10,7 @@ import { MarkerLayer, escapeHTML } from './markers.js';
 import { Folio } from './folio.js';
 import { Archive } from './archive.js';
 import { Eras } from './eras.js';
+import { FogOfWar } from './fog.js';
 import { typeOf, glyphSVG } from './types.js';
 import { pickTerritory, territoryInfo, isTerritory } from './territories.js';
 
@@ -47,6 +48,7 @@ let folio;
 let archive;
 let eras = null;        // the ages of the world, if data/eras.json is there
 let editor = null;
+let fog = null;          // the fog of war over unnamed lands
 let world3d = null;      // the 3D atlas, loaded on first use
 let worldLoading = null;
 let autoViewOn = false;  // zoom-driven view changes, live once the atlas has booted
@@ -78,6 +80,7 @@ async function showMap(mapId) {
   document.documentElement.style.setProperty('--sea', map.background || '');
   requestAnimationFrame(() => els.stage.classList.remove('is-swapping'));
   renderTrail();
+  if (fog) fog.canvas.hidden = mapId !== store.atlas.rootMap;
   // The relief model is of the world map; sub-maps stay illustrated.
   els.modeBtn.hidden = mapId !== store.atlas.rootMap || !canRaise;
 }
@@ -297,6 +300,11 @@ document.addEventListener('keydown', (e) => {
     case '/': e.preventDefault(); els.seekInput.focus(); break;
     case '[': if (eras) eras.step(-1); break;
     case ']': if (eras) eras.step(1); break;
+    case 'g': case 'G':
+      if (!fog) return;
+      fog.setEnabled(!fog.enabled);
+      toast(fog.enabled ? 'The fog of war settles over the unknown lands.' : 'The fog of war lifts.');
+      break;
     case 'l': case 'L': archive.isOpen ? archive.close() : archive.open(state.selected); break;
     case 'Escape': if (folio.isOpen) deselect(); break;
     case '+': case '=': nav.zoomBy(1.6); break;
@@ -398,7 +406,7 @@ function loadWorld() {
       image.src = root.image;
       world3d = new World3D({
         store, stage: els.stage, markersLayer: els.markers, mapId: store.atlas.rootMap,
-        image, viewport2d: viewport, markers,
+        image, viewport2d: viewport, markers, fog,
       });
       world3d.onUserMove = dismissHint;
       world3d.onZoomInput = noteZoomInput;
@@ -660,6 +668,13 @@ async function boot() {
     });
   }
 
+  // Fog of war over the world map: lands no named place reaches stay in mist.
+  // It follows the store, so eras and placement edits move it too.
+  fog = new FogOfWar({ store });
+  els.image.after(fog.canvas);
+  fog.draw(store.atlas.rootMap);
+  store.on(() => fog.draw(store.atlas.rootMap));
+
   if (!canRaise) els.modeBtn.hidden = true;
   else {
     // Prepare the relief quietly once the page has settled, on roomy screens.
@@ -672,7 +687,7 @@ async function boot() {
 
   // ?debug exposes the moving parts in the console (and to automated checks).
   if (new URLSearchParams(location.search).has('debug')) {
-    window.atlasDebug = { store, viewport, markers, state, get world3d() { return world3d; } };
+    window.atlasDebug = { store, viewport, markers, state, fog, get world3d() { return world3d; } };
   }
 
   const startId = decodeURIComponent(location.hash.slice(1));
